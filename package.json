@@ -1,0 +1,23 @@
+{
+  "name": "react-node-spa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "React SPA + Node API template with AI-assisted development pipeline",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix frontend\" \"npm run dev --prefix backend\"",
+    "build": "npm run build --prefix frontend && npm run build --prefix backend",
+    "typecheck": "npm run typecheck --prefix frontend && npm run typecheck --prefix backend",
+    "lint": "npm run lint --prefix frontend && npm run lint --prefix backend",
+    "test": "npm run test --prefix backend && npm run test:run --prefix frontend",
+    "test:unit": "npm run test:unit --prefix backend",
+    "test:integration": "npm run test:integration --prefix backend",
+    "install:all": "npm install --prefix frontend && npm install --prefix backend && npm install --prefix mcp-server",
+    "ai:review": "node .github/scripts/ai-review.js",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0",
+    "husky": "^9.0.0",
+    "lint-staged": "^15.0.0"
+  }
+}

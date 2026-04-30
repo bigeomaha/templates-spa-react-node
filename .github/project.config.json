@@ -1,0 +1,41 @@
+{
+  "project": {
+    "name": "",
+    "description": "",
+    "initialized": false
+  },
+  "stack": {
+    "framework": "nextjs",
+    "framework_version": "",
+    "language": "typescript",
+    "runtime": "nodejs"
+  },
+  "database": {
+    "enabled": false,
+    "type": "",
+    "orm": "",
+    "migrations": ""
+  },
+  "auth": {
+    "enabled": false,
+    "package": "",
+    "providers": []
+  },
+  "testing": {
+    "enabled": false,
+    "runner": "",
+    "component": "react-testing-library",
+    "e2e": ""
+  },
+  "deployment": {
+    "target": "",
+    "ci": ""
+  },
+  "features": {
+    "uploads": false,
+    "email": false,
+    "payments": false,
+    "background_jobs": false,
+    "realtime": false
+  }
+}

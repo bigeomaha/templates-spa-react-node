@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm run install:all
+      - name: Typecheck frontend
+        run: npm run typecheck --prefix frontend
+      - name: Typecheck backend
+        run: npm run typecheck --prefix backend
+      - name: Lint frontend
+        run: npm run lint --prefix frontend
+      - name: Lint backend
+        run: npm run lint --prefix backend
+
+  test-unit:
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm run install:all
+      - name: Run backend unit tests
+        run: npm run test:unit --prefix backend
+      - name: Run frontend tests
+        run: npm run test:run --prefix frontend
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          directory: ./backend/coverage
+
+  test-integration:
+    runs-on: ubuntu-latest
+    needs: quality
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: testdb
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm run install:all
+      - name: Run migrations
+        run: npx prisma migrate deploy
+        working-directory: ./backend
+        env:
+          DATABASE_URL: postgresql://test:test@localhost:5432/testdb
+      - name: Run integration tests
+        run: npm run test:integration --prefix backend
+        env:
+          TEST_DATABASE_URL: postgresql://test:test@localhost:5432/testdb
+
+  ai-review:
+    runs-on: ubuntu-latest
+    needs: [test-unit, test-integration]
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install root dependencies
+        run: npm install
+      - name: Run AI review
+        run: node .github/scripts/ai-review.js
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [test-unit, test-integration]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm run install:all
+      - name: Build frontend
+        run: npm run build --prefix frontend
+      - name: Build backend
+        run: npm run build --prefix backend

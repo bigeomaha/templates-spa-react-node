@@ -1,0 +1,63 @@
+{
+  "inputs": [
+    {
+      "id": "github-token",
+      "type": "promptString",
+      "description": "GitHub Personal Access Token (repo scope)",
+      "password": true
+    },
+    {
+      "id": "postgres-url",
+      "type": "promptString",
+      "description": "PostgreSQL connection URL (dev database)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "filesystem": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${workspaceFolder}"
+      ],
+      "sandboxEnabled": true,
+      "instructions": "Scoped to workspace only. Check for .feature.plan in /features/ before creating source files."
+    },
+    "github": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github-token}"
+      },
+      "instructions": "When creating PRs, use the feature.plan as the description. Branch names: feature/<name>. Never push to main."
+    },
+    "memory": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "instructions": "Store architectural decisions, feature relationships, and discovered patterns. Search memory before re-searching the codebase."
+    },
+    "postgres": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "${input:postgres-url}"
+      ],
+      "instructions": "READ-ONLY access to development database. Never attempt writes. Use to verify schema matches Prisma schema."
+    },
+    "project-tools": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["tsx", "${workspaceFolder}/mcp-server/src/index.ts"],
+      "env": {
+        "WORKSPACE_ROOT": "${workspaceFolder}"
+      },
+      "instructions": "Use get_feature_status before starting implementation. Use list_features to see all active features."
+    }
+  }
+}

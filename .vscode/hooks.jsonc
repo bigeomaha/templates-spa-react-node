@@ -1,0 +1,51 @@
+{
+  "hooks": [
+    {
+      "event": "onRequest",
+      "command": "node ${workspaceFolder}/.github/hooks/inject-git-context.js",
+      "blocking": false,
+      "runIn": "background"
+    },
+    {
+      "event": "onToolCall",
+      "tool": "terminal/run",
+      "command": "node ${workspaceFolder}/.github/hooks/validate-command.js",
+      "blocking": true,
+      "runIn": "background"
+    },
+    {
+      "event": "onToolCall",
+      "tool": "create/file",
+      "command": "node ${workspaceFolder}/.github/hooks/validate-scope.js",
+      "blocking": true,
+      "runIn": "background"
+    },
+    {
+      "event": "onToolCall",
+      "tool": "edit/file",
+      "command": "node ${workspaceFolder}/.github/hooks/validate-scope.js",
+      "blocking": true,
+      "runIn": "background"
+    },
+    {
+      "event": "onToolResult",
+      "tool": "edit/file",
+      "command": "node ${workspaceFolder}/.github/hooks/auto-lint.js",
+      "blocking": false,
+      "runIn": "background"
+    },
+    {
+      "event": "onToolResult",
+      "tool": "create/file",
+      "command": "node ${workspaceFolder}/.github/hooks/auto-lint.js",
+      "blocking": false,
+      "runIn": "background"
+    },
+    {
+      "event": "onResponse",
+      "command": "node ${workspaceFolder}/.github/hooks/audit-log.js",
+      "blocking": false,
+      "runIn": "background"
+    }
+  ]
+}

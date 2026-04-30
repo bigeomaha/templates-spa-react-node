@@ -1,0 +1,55 @@
+{
+  "chat.permissions.default": "default",
+  "chat.agent.enabled": true,
+  "chat.autopilot.enabled": true,
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+  "chat.promptFilesLocations": {
+    ".github/prompts": true
+  },
+  "chat.agent.customAgentsLocations": [
+    ".github/agents"
+  ],
+  "github.copilot.chat.search.semanticTextResults": true,
+  "chat.tools.autoApprove": [
+    "search/codebase",
+    "search/usages",
+    "search/changes",
+    "search/grep",
+    "read/file",
+    "read/directory",
+    "read/problems",
+    "find/symbol"
+  ],
+  "chat.tools.alwaysRequireApproval": [
+    "delete/file",
+    "package/install",
+    "scm/createPR",
+    "scm/push"
+  ],
+  "chat.protectedFiles": [
+    "**/.env*",
+    "**/prisma/migrations/**",
+    "**/features/*.feature.plan",
+    "**/features/*.feature.plan-review",
+    ".github/copilot-instructions.md",
+    ".vscode/settings.json",
+    ".vscode/mcp.json"
+  ],
+  "terminal.integrated.agentSandbox.enabled": true,
+  "terminal.integrated.agentSandbox.allowList": [
+    "npm", "npx", "node", "git", "tsc",
+    "prettier", "eslint", "vitest", "prisma",
+    "tsx", "make", "docker", "python3"
+  ],
+  "terminal.integrated.agentSandbox.denyList": [
+    "rm", "rmdir",
+    "sudo", "chmod", "chown",
+    "curl", "wget", "nc"
+  ],
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "chat.mcp.discovery.enabled": true,
+  "chat.agent.thirdParty.enabled": true
+}

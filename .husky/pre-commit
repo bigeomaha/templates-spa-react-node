@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "Pre-commit: running quality checks..."
+
+npm run typecheck --prefix frontend || exit 1
+npm run typecheck --prefix backend || exit 1
+
+npx lint-staged || exit 1
+
+echo "Pre-commit: passed ✓"

@@ -1,0 +1,34 @@
+{
+  "name": "Project Dev Container",
+  "dockerComposeFile": ["../docker-compose.yml"],
+  "service": "backend",
+  "workspaceFolder": "/workspace",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "20" },
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "prisma.prisma",
+        "bradlc.vscode-tailwindcss",
+        "vitest.explorer"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+  "secrets": {
+    "DATABASE_URL":      { "description": "PostgreSQL connection URL" },
+    "NEXTAUTH_SECRET":   { "description": "NextAuth secret key" },
+    "ANTHROPIC_API_KEY": { "description": "Anthropic API key (optional)" }
+  },
+  "postCreateCommand": "npm run install:all",
+  "postStartCommand":  "echo 'Dev container ready. Run: make dev'"
+}

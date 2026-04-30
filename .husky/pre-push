@@ -1,0 +1,26 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+BRANCH=$(git branch --show-current)
+
+if [ "$BRANCH" = "main" ]; then
+  echo "ERROR: Direct push to main is not allowed."
+  echo "Create a feature branch and open a PR."
+  exit 1
+fi
+
+echo "Pre-push: running full quality gate on branch $BRANCH..."
+
+npm run typecheck --prefix frontend || exit 1
+npm run typecheck --prefix backend || exit 1
+npm run lint --prefix frontend || exit 1
+npm run lint --prefix backend || exit 1
+npm run test:unit --prefix backend || exit 1
+
+if [ -n "$ANTHROPIC_API_KEY" ]; then
+  node .github/scripts/ai-review.js || exit 1
+else
+  echo "Pre-push: skipping AI review (ANTHROPIC_API_KEY not set)"
+fi
+
+echo "Pre-push: passed ✓"
