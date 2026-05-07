@@ -65,3 +65,4 @@ See `.github/ARCHITECTURE.md` for the full pipeline documentation.
 
 All conventions are documented in `.github/CONVENTIONS.md`.
 Core rule: **snake_case = data, camelCase = callable**.
+# templates-spa-react-node

@@ -1,5 +1,17 @@
 # Start Here
 
+> **New to this template?** Open the interactive guide first — it covers every concept, agent, and command in detail.
+>
+> 📖 **[Open the VS Code AI Guide](./tutorial/vscode-ai-guide.html)** — open this file in your browser.
+>
+> The guide covers:
+> - Modules 1–7: VS Code AI foundations, instruction files, agent modes, security, MCP, custom agents, automation
+> - Template walkthrough: every file explained with what it is, why it helps, and how it fits the pipeline
+> - Full pipeline diagram showing the planner → review → build → PR flow
+> - Reference: patterns, FAQ, VS Code in browser via Docker
+
+---
+
 Everything you need to go from this template to a running project with your first feature built.
 
 ---
@@ -203,6 +215,9 @@ features/
     ├── <name>.feature.code-review    phase 2 review result
     └── elements/
         └── <comp>-comp.element       visual spec per component
+
+tutorial/
+└── vscode-ai-guide.html      Interactive guide — open in browser
 ```
 
 ---
