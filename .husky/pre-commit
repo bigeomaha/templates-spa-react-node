@@ -8,4 +8,7 @@ npm run typecheck --prefix backend || exit 1
 
 npx lint-staged || exit 1
 
+echo "Reminder: container-first dev. Start services via Docker Compose:"
+echo "  docker compose up -d db backend frontend"
+
 echo "Pre-commit: passed ✓"

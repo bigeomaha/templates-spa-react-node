@@ -1,0 +1,16 @@
+# Frontend dev Dockerfile
+FROM node:20-alpine
+WORKDIR /app
+
+# Install dependencies first for better layer caching
+COPY package.json package-lock.json* ./
+RUN apk add --no-cache curl \
+ && npm install --no-audit --no-fund
+
+# Copy source
+COPY next.config.js ./
+COPY tsconfig.json ./
+COPY app ./app
+
+EXPOSE 3000
+CMD ["npm", "run", "dev"]
