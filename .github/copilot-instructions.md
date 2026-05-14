@@ -96,3 +96,22 @@ Ask — do not guess and generate.
 Show a plan before touching more than 2 files.
 Check the active .feature.plan before assuming scope.
 If the plan does not cover it — stop and ask.
+
+---
+
+## PROJECT-SPECIFIC
+- Stack: Next.js App Router frontend + Node API backend
+- Database: PostgreSQL via Prisma (`DATABASE_URL` required)
+- Auth: None (no auth middleware/routes until added later)
+- Testing: Vitest for unit; Playwright for E2E
+- Deployment: Vercel (frontend). Backend deploy to be decided when implemented.
+- Frontend env: set `NEXT_PUBLIC_API_URL` (defaults to http://localhost:3001)
+- Backend env: set `DATABASE_URL` (docker-compose provides `postgresql://dev:dev@db:5432/devdb`)
+
+### Container-first workflow (preferred)
+- Preferred: `docker compose up -d db backend frontend`.
+- Fallback local dev is allowed when `ALLOW_LOCAL_DEV=1` is set (or `.allow-local` file exists). Use root scripts:
+  - `npm run dev:local` (backend + frontend)
+  - `npm run dev:local:backend` (only API)
+  - `npm run dev:local:frontend` (only frontend)
+  Pre-dev guards honor this and won’t block.

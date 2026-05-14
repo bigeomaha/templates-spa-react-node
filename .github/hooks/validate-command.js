@@ -3,6 +3,12 @@
 // Prevents dangerous commands from executing
 
 const BLOCKED_PATTERNS = [
+  // Disallow starting app servers locally — container-first policy
+  /npm\s+run\s+dev(\s|$)/,
+  /npm\s+run\s+dev.*--prefix\s+(backend|frontend)/,
+  /cd\s+(backend|frontend).*&&.*npm\s+run\s+dev/,
+  /next\s+dev(\s|$)/,
+  /ts-node-dev(\s|$)/,
   /^rm\s+-rf/,
   /^rm\s+.*--no-preserve-root/,
   /^rmdir/,
@@ -27,23 +33,27 @@ const BLOCKED_PATTERNS = [
 const ALLOWED_EXCEPTIONS = [
   /^npx\s+prisma/,
   /^npm\s+install\s+--prefix/,
-  /^npm\s+run\s+(test|lint|typecheck|build|dev)/,
+  /^npm\s+run\s+(test|lint|typecheck|build)/,
+  /^docker\s+compose\s+(up|down|build)(\s|$)/,
   /^git\s+(status|log|diff|branch|show|add|commit)/,
   /^make\s+/,
 ];
 
-const command = process.env.TOOL_INPUT || '';
+const command = process.env.TOOL_INPUT || "";
 
-const is_allowed = ALLOWED_EXCEPTIONS.some(p => p.test(command));
-if (is_allowed) process.exit(0);
+// Allow local dev when explicitly requested
+const allowLocal = process.env.ALLOW_LOCAL_DEV === "1";
 
-const blocked = BLOCKED_PATTERNS.find(p => p.test(command));
+const blocked = !allowLocal && BLOCKED_PATTERNS.find((p) => p.test(command));
 if (blocked) {
   console.error(`BLOCKED: Command matches dangerous pattern.
 Command: ${command}
 Pattern: ${blocked}
-If this is intentional, ask the user to run it manually.`);
+Reason: Container-first workflow. Use Docker Compose instead.\n\nSuggested commands:\n  docker compose up -d db backend frontend\n  docker compose down\n  docker compose build\n`);
   process.exit(1);
 }
+
+const is_allowed = ALLOWED_EXCEPTIONS.some((p) => p.test(command));
+if (is_allowed) process.exit(0);
 
 process.exit(0);

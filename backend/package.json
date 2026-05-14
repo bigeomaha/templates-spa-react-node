@@ -1,0 +1,28 @@
+{
+  "name": "backend",
+  "private": true,
+  "scripts": {
+    "predev": "node ../scripts/ensure-in-docker.js",
+    "dev": "PORT=4001 ts-node-dev --respawn --transpile-only src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "prestart": "node ../scripts/ensure-in-docker.js",
+    "start": "PORT=4001 node dist/index.js",
+    "prisma:generate": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.18.0",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "prisma": "^5.18.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^18.19.34",
+    "@vitest/coverage-v8": "^1.6.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
+  }
+}

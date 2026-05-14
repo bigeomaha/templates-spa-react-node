@@ -1,8 +1,8 @@
 {
   "project": {
-    "name": "",
-    "description": "",
-    "initialized": false
+    "name": "personal-portfolio",
+    "description": "Personal portfolio website showcasing a long career and experience across multiple technologies.",
+    "initialized": true
   },
   "stack": {
     "framework": "nextjs",
@@ -11,25 +11,25 @@
     "runtime": "nodejs"
   },
   "database": {
-    "enabled": false,
-    "type": "",
-    "orm": "",
-    "migrations": ""
+    "enabled": true,
+    "type": "postgresql",
+    "orm": "prisma",
+    "migrations": "prisma"
   },
   "auth": {
     "enabled": false,
-    "package": "",
+    "package": "none",
     "providers": []
   },
   "testing": {
-    "enabled": false,
-    "runner": "",
+    "enabled": true,
+    "runner": "vitest",
     "component": "react-testing-library",
-    "e2e": ""
+    "e2e": "playwright"
   },
   "deployment": {
-    "target": "",
-    "ci": ""
+    "target": "vercel",
+    "ci": "none"
   },
   "features": {
     "uploads": false,

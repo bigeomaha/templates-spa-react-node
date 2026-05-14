@@ -1,0 +1,28 @@
+# Project Setup Plan — personal-portfolio
+
+## Summary
+Initialize the repo for a Next.js frontend and separate Node API backend with PostgreSQL via Prisma. No auth initially. Testing enabled with Vitest (unit) and Playwright (E2E). Deploy frontend to Vercel.
+
+## Decisions
+- Project name: personal-portfolio
+- Description: Personal portfolio website showcasing a long career and experience across multiple technologies.
+- Database: postgresql
+- ORM: prisma
+- Auth: none
+- Testing: yes
+  - Runner: vitest
+  - E2E: playwright
+- Deployment: vercel
+- CI/CD: none
+- Extras: none
+
+## Actions
+- Updated .github/project.config.json (initialized=true)
+- Added PROJECT-SPECIFIC notes to .github/copilot-instructions.md
+- Updated .github/ARCHITECTURE.md with stack + status
+- Scaffolded Prisma: backend/prisma/schema.prisma; backend/src/lib/db/index.ts
+- Ensured .env.example includes NEXT_PUBLIC_API_URL and DATABASE_URL
+- Install packages in frontend/backend per stack
+
+## Next
+Run /new-feature to plan the first feature.
