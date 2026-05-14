@@ -3,10 +3,10 @@
   "private": true,
   "scripts": {
     "predev": "node ../scripts/ensure-in-docker.js",
-    "dev": "next dev -p 3000",
+    "dev": "next dev -p 4000",
     "build": "next build",
     "prestart": "node ../scripts/ensure-in-docker.js",
-    "start": "next start -p 3000",
+    "start": "next start -p 4000",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

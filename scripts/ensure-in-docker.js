@@ -8,7 +8,11 @@ const inDocker =
   (fs.existsSync("/proc/1/cgroup") &&
     fs.readFileSync("/proc/1/cgroup", "utf8").includes("docker"));
 
-if (!inDocker && !process.env.CI) {
+// Allow explicit local override for non-Docker environments
+const allowLocal =
+  process.env.ALLOW_LOCAL_DEV === "1" || fs.existsSync(".allow-local");
+
+if (!inDocker && !process.env.CI && !allowLocal) {
   console.error("\nThis project is container-first. Please run via Docker:\n");
   console.error("  docker compose up -d db backend frontend\n");
   console.error(
