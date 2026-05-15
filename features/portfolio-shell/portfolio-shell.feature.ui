@@ -1,0 +1,37 @@
+FLAGS:
+  UI_CHANGES=TRUE
+  HAS_NEW_ELEMENTS=TRUE
+  HAS_MOCKUP=TRUE
+  APPROVED=TRUE
+
+MOCKUP:
+  - docs/design-governence/full_desktop_v1.html (canonical classes, sizes, gradients)
+
+COMPONENTS:
+  - SystemShellComp: wraps .desktop + .wp; renders PageBarComp, AppTrayComp, and central content slot; handles lockout message state.
+  - PageBarComp: implements .menubar structure (brand, nav, right utilities).
+  - AppTrayComp: implements .dock-wrap structure (centered pill dock; static for v1).
+
+CLASS MAPPING:
+  - System: .desktop, .wp
+  - pageBar: .menubar (children: .mb-brand, .mb-nav, .mb-right, etc.)
+  - appTray: .dock-wrap (children: .dock-pill, .dock-icons, etc.)
+
+LAYOUT & SIZING:
+  - .desktop: 100% width/height; background as per .wp.
+  - .menubar: 100% width; target height ~36px; fixed top.
+  - .dock-wrap: ~60% width; centered horizontally; bottom offset ~18px.
+
+RESPONSIVE BEHAVIOR:
+  - Tablet (≤1024px): compact font sizes/paddings/gaps to keep single-row menubar; dock icons/pill slightly reduced; both bars remain visible.
+  - Lockout (<768px): shell replaced with the provided message text.
+
+ACCESSIBILITY:
+  - header landmark for menubar; nested nav for .mb-nav; nav[aria-label="App tray"] for appTray; reserve main for future content.
+
+STYLING STRATEGY:
+  - Preserve governance colors/gradients.
+  - Introduce minimal CSS sizing vars only (no class renames).
+
+TESTABILITY:
+  - Visual render checks; verify bars visible at desktop/tablet and hidden at lockout with message present.

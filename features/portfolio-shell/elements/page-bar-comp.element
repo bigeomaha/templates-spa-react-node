@@ -1,0 +1,20 @@
+COMPONENT: PageBarComp
+
+PURPOSE:
+  Top navigation/status bar using governance .menubar structure. Static in v1 (no menus/actions).
+
+STRUCTURE:
+  .menubar
+    - .mb-brand (.mb-logo, .mb-brand-name)
+    - .mb-nav (.mb-nav-item x N)
+    - .mb-right (search icon, separators, eric orb badge, .mb-dt)
+
+RESPONSIVE:
+  - Tablet (≤1024px): compact font sizes, paddings, and gaps to maintain a single row; do not hide items.
+  - Lockout (<768px): not rendered (SystemShellComp handles lockout).
+
+PROPS:
+  - None (static frame).
+
+ACCESSIBILITY:
+  - header landmark; inner nav for .mb-nav; focus-visible outlines on interactive elements.

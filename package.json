@@ -14,7 +14,7 @@
     "typecheck": "npm run typecheck --prefix frontend && npm run typecheck --prefix backend",
     "lint": "npm run lint --prefix frontend && npm run lint --prefix backend",
     "test": "npm run test --prefix backend && npm run test:run --prefix frontend",
-    "test:unit": "npm run test:unit --prefix backend",
+    "test:unit": "npm run test:unit --prefix backend && npm run test:run --prefix frontend",
     "test:integration": "npm run test:integration --prefix backend",
     "install:all": "npm install --prefix frontend && npm install --prefix backend && npm install --prefix mcp-server",
     "ai:review": "node .github/scripts/ai-review.js",

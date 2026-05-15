@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-102 -102 204 204" width="204" height="204">
+  <defs>
+    <linearGradient id="tpur" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#9050ee" stop-opacity="0"/>
+      <stop offset="35%"  stop-color="#c080ff" stop-opacity="1"/>
+      <stop offset="65%"  stop-color="#c080ff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#9050ee" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Oscilloscope grid -->
+  <line x1="-82" y1="-54" x2="82" y2="-54" stroke="#120830" stroke-width="0.75"/>
+  <line x1="-82" y1="0"   x2="82" y2="0"   stroke="#160a34" stroke-width="1" stroke-dasharray="4 6"/>
+  <line x1="-82" y1="54"  x2="82" y2="54"  stroke="#120830" stroke-width="0.75"/>
+  <line x1="-38" y1="-80" x2="-38" y2="80" stroke="#120830" stroke-width="0.75"/>
+  <line x1="0"   y1="-80" x2="0"   y2="80" stroke="#120830" stroke-width="0.75"/>
+  <line x1="38"  y1="-80" x2="38"  y2="80" stroke="#120830" stroke-width="0.75"/>
+
+  <!-- ONE CONTINUOUS SIGNAL — uniform color, full width, edge to edge -->
+  <polyline
+    points="-100,0  -60,0  -54,4  -48,-32  -42,28  -36,0  -22,0  -14,6  -6,-76  2,70  10,-30  18,22  26,0  100,0"
+    fill="none"
+    stroke="#b060ff"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"/>
+
+  <!-- Peak dots — same intensity scale as line -->
+  <!-- Precursor peak -->
+  <circle cx="-48" cy="-32" r="5"   fill="#06020e" stroke="#c080ff" stroke-width="2.5"/>
+  <circle cx="-48" cy="-32" r="2.5" fill="#c080ff"/>
+
+  <!-- Main peak — slightly brighter center only -->
+  <circle cx="-6"  cy="-76" r="6.5" fill="#06020e" stroke="#d090ff" stroke-width="2.5"/>
+  <circle cx="-6"  cy="-76" r="3.5" fill="#d090ff"/>
+  <circle cx="-6"  cy="-76" r="1.5" fill="#ffffff"/>
+
+  <!-- Main trough -->
+  <circle cx="2"   cy="70"  r="5.5" fill="#06020e" stroke="#c080ff" stroke-width="2.5"/>
+  <circle cx="2"   cy="70"  r="2.5" fill="#c080ff"/>
+
+  <!-- Settle point after spike -->
+  <circle cx="26"  cy="0"   r="4.5" fill="#06020e" stroke="#b060ff" stroke-width="2"/>
+  <circle cx="26"  cy="0"   r="2"   fill="#b060ff"/>
+
+  <!-- Scan cursor -->
+  <line x1="26" y1="-82" x2="26" y2="82"
+    stroke="#7030cc" stroke-width="1.5" stroke-dasharray="3 4" stroke-linecap="round"/>
+
+  <!-- Micro-labels -->
+  <text x="78" y="-62" text-anchor="end"
+    font-family="-apple-system, system-ui, sans-serif"
+    font-size="8" fill="#4a2a80" letter-spacing="1">NX-01</text>
+  <text x="78" y="-52" text-anchor="end"
+    font-family="-apple-system, system-ui, sans-serif"
+    font-size="8" fill="#3a1a60" letter-spacing="0.8">ACTIVE</text>
+  <text x="78" y="74" text-anchor="end"
+    font-family="-apple-system, system-ui, sans-serif"
+    font-size="7" fill="#2a1050" letter-spacing="1">100ms</text>
+
+</svg>

@@ -1,0 +1,30 @@
+COMPONENT: SystemShellComp
+
+PURPOSE:
+  Provides the desktop wallpaper backdrop and frames the page with a top menubar and bottom appTray. Exposes a central content area for future pages. Handles lockout display below 768px.
+
+ASCII LAYOUT:
+  +--------------------------------------------------------------+
+  | header: .menubar (pageBar)                                   |
+  |                                                              |
+  | main: content area (scrolls when content exists)             |
+  |                                                              |
+  | nav: .dock-wrap (appTray)                                    |
+  +--------------------------------------------------------------+
+
+CLASSES:
+  - Container: .desktop
+  - Wallpaper: .wp
+  - Children: PageBarComp (.menubar), AppTrayComp (.dock-wrap)
+
+PROPS:
+  - children: ReactNode (main content placeholder)
+  - lockout_message?: string (default: "Viewport too small — this portfolio is optimized for tablets and larger.")
+
+STATES:
+  - Desktop: full shell visible.
+  - Tablet (≤1024px): compact sizing active; both bars visible.
+  - Lockout (<768px): show message; hide shell bars.
+
+ACCESSIBILITY:
+  - header role for menubar, main for content, nav[aria-label="App tray"] for dock.

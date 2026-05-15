@@ -1,0 +1,83 @@
+FLAGS:
+  APPROVED=TRUE
+  HAS_DB_CHANGES=FALSE
+  HAS_UI_CHANGES=TRUE
+  HAS_NEW_ELEMENTS=TRUE
+  API_CHANGES=FALSE
+
+NAME:
+  portfolio-shell
+
+OVERVIEW:
+  Deliver the global portfolio shell UI only: wallpaper-backed desktop frame, top menubar, bottom centered app tray, and a central content area placeholder.
+  The shell must remain presentational in this phase with no routing logic, no window/widget systems, and no API/auth/data integration.
+
+SCOPE:
+  IN SCOPE (FILE-COMPLETE WITH CHANGE SEMANTICS):
+  + frontend/src/components/system-shell/system-shell-comp.tsx
+  + frontend/src/components/page-bar/page-bar-comp.tsx
+  + frontend/src/components/app-tray/app-tray-comp.tsx
+  + frontend/src/components/system-shell/system-shell-comp.test.tsx
+  + frontend/src/components/page-bar/page-bar-comp.test.tsx
+  + frontend/src/components/app-tray/app-tray-comp.test.tsx
+  ~ frontend/app/layout.tsx
+  ~ frontend/app/page.tsx
+  ~ frontend/app/globals.css
+
+  DELETE SEMANTICS:
+  - None.
+
+  CONSTRAINTS:
+  - Use governance class names exactly: .desktop, .wp, .menubar, .dock-wrap and mapped child classes.
+  - Keep scope UI shell only; exclude windows, widgets, interactive menus/search/dock behavior, backend/API/auth/data changes.
+
+DEPENDENCIES:
+  NPM PACKAGES:
+  - No new packages are introduced by this feature replan.
+  - Package audit gate remains required at implementation/review time for existing dependencies.
+
+  INTERNAL DEPENDENCIES:
+  - docs/design-governence/full_desktop_v1.html (canonical visual/class reference)
+  - features/portfolio-shell/portfolio-shell.feature.ui
+  - features/portfolio-shell/elements/system-shell-comp.element
+  - features/portfolio-shell/elements/page-bar-comp.element
+  - features/portfolio-shell/elements/app-tray-comp.element
+
+DATABASE CHANGES:
+  None.
+  Reference: features/portfolio-shell/portfolio-shell.feature.data has DB_CHANGES=FALSE.
+
+EXECUTION ORDER:
+  1. Build shell container first (+ system-shell component and tests):
+     - frontend/src/components/system-shell/system-shell-comp.tsx
+     - frontend/src/components/system-shell/system-shell-comp.test.tsx
+  2. Build top bar and bottom tray (+ component/test pairs):
+     - frontend/src/components/page-bar/page-bar-comp.tsx
+     - frontend/src/components/page-bar/page-bar-comp.test.tsx
+     - frontend/src/components/app-tray/app-tray-comp.tsx
+     - frontend/src/components/app-tray/app-tray-comp.test.tsx
+  3. Wire shell globally (~ app entry points):
+     - frontend/app/layout.tsx
+     - frontend/app/page.tsx
+  4. Apply governance-aligned styling and responsive lockout (~ global styles):
+     - frontend/app/globals.css
+  5. Verify completion criteria across desktop, tablet (<=1024px), and lockout (<768px).
+
+OPEN QUESTIONS:
+  - Q: What if shell rendering fails halfway during integration?
+    Decision: Keep integration additive and presentational; fallback is existing page render with no side effects because no data mutations exist.
+  - Q: What if a target UI resource does not exist yet (component not created)?
+    Decision: Treat as implementation defect; component creation is explicit in scope and execution order step 1-2.
+  - Q: What if a user attempts self-action or cross-user action?
+    Decision: Not applicable in this feature because no auth/account/data actions exist.
+  - Q: What happens to child records on delete?
+    Decision: Not applicable; no database entities are created/modified/deleted.
+  - Q: Is pagination/rate limiting/external API behavior required?
+    Decision: Not applicable; API_CHANGES=FALSE and EXTERNAL_APIS=FALSE.
+
+COMPLETION CRITERIA:
+  - Shell renders globally with .desktop/.wp frame, .menubar at top, .dock-wrap at bottom, and a central content area placeholder.
+  - Tablet compact behavior is active at <=1024px and keeps menubar/app tray visible/readable on a single line.
+  - Lockout message appears for <768px and replaces shell bars.
+  - Governance class names are applied consistently without renaming.
+  - No DB/API/auth scope expansion and no runtime console errors from shell rendering.

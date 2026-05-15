@@ -1,0 +1,24 @@
+COMPONENT: AppTrayComp
+
+PURPOSE:
+  Bottom centered dock area using governance .dock-wrap structure. Static in v1 (no scroll/hover scaling).
+
+STRUCTURE:
+  .dock-wrap
+    - .dock-label-area (optional placeholder)
+    - .dock-pill
+      - .dock-icons (static placeholder items in v1)
+
+SIZING:
+  - Width ~60% of viewport; centered; bottom offset ~18px.
+  - Tablet (≤1024px): slightly reduced icon size and pill padding; keep ~60% width.
+
+RESPONSIVE:
+  - Visible at desktop and tablet.
+  - Hidden at lockout (<768px) via SystemShellComp state.
+
+PROPS:
+  - None (static frame).
+
+ACCESSIBILITY:
+  - nav[aria-label="App tray"].

@@ -1,0 +1,38 @@
+FLAGS:
+  APPROVED=TRUE
+  HAS_SENSITIVE_DATA=FALSE
+
+AUTHENTICATION:
+  - Endpoint coverage: None. feature.apis declares API_CHANGES=FALSE and INTERNAL ENDPOINTS=None.
+  - Access level mapping: Public UI shell only; no backend route folders introduced in this feature.
+
+AUTHORIZATION:
+  - Ownership checks: Not applicable; no user-scoped resources, no mutations, and no account-level actions.
+  - Roles: Not applicable; auth is disabled in project config and this feature adds no role-restricted endpoints.
+  - Self-operation rules: Not applicable; there are no operations such as self-update, self-delete, or cross-user actions.
+
+INPUT VALIDATION:
+  - API request validation: Not applicable because there are no API endpoints or request bodies in scope.
+  - UI input validation: Not applicable in v1 shell; no forms, uploads, query parsing, or free-text input fields.
+  - Forward rule: Any later endpoint added under this feature must define explicit Zod schemas before service logic.
+
+DATA EXPOSURE:
+  - Sensitive field audit result: No data retrieval or serialization paths are introduced.
+  - Exclusions: Not applicable; no password_hash, tokens, *_secret, or PII fields are handled.
+
+ATTACK SURFACE:
+  - New endpoints: None.
+  - User-generated content: None.
+  - Uploads/files: None.
+  - SSRF/external fetch vectors: None.
+  - UI hardening notes: Keep shell presentational; no inline script injection paths; no dynamic external URL execution.
+
+SECRETS:
+  - New environment variables: None.
+  - .env.example updates required: None.
+
+PACKAGE AND SDK VULNERABILITIES:
+  - New packages or SDKs introduced by this feature: None.
+  - Review coverage statement: Vulnerability gate still applies to the existing dependency set during implementation PR checks.
+  - Gate criteria: Any HIGH/CRITICAL vulnerability is a blocker for approval; WARNING findings must be documented with rationale.
+  - Verification commands (implementation/review phase): npm audit --prefix frontend and npm audit --prefix backend.
