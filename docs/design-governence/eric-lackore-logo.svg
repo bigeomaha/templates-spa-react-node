@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-114 -108 228 216" width="228" height="216">
+  <defs>
+    <linearGradient id="bdg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c1525"/>
+      <stop offset="100%" stop-color="#060c18"/>
+    </linearGradient>
+    <linearGradient id="brace" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="#90ccff"/>
+      <stop offset="50%"  stop-color="#5aacff"/>
+      <stop offset="100%" stop-color="#3888ee"/>
+    </linearGradient>
+    <linearGradient id="nfill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#1a3460"/>
+      <stop offset="100%" stop-color="#0e2040"/>
+    </linearGradient>
+    <linearGradient id="tacc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#5aaaff" stop-opacity="0"/>
+      <stop offset="35%"  stop-color="#80ccff" stop-opacity="1"/>
+      <stop offset="65%"  stop-color="#80ccff" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#5aaaff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Badge -->
+  <polygon points="-100,-100 100,-100 114,-86 114,86 100,100 -100,100 -114,86 -114,-86"
+    fill="url(#bdg)" stroke="#2a4a80" stroke-width="2"/>
+  <polygon points="-94,-94 94,-94 108,-80 108,80 94,94 -94,94 -108,80 -108,-94"
+    fill="none" stroke="#1a2e50" stroke-width="1"/>
+
+  <!-- Top accent -->
+  <line x1="-50" y1="-100" x2="50" y2="-100" stroke="url(#tacc)" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Lit chamfer top-right -->
+  <line x1="100" y1="-100" x2="114" y2="-86" stroke="#80ccff" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Corner rivets -->
+  <circle cx="-100" cy="-100" r="2.5" fill="#060c18" stroke="#2a4a80" stroke-width="1"/>
+  <circle cx="100"  cy="-100" r="2.5" fill="#060c18" stroke="#5a9aee" stroke-width="1.5"/>
+  <circle cx="114"  cy="-86"  r="2.5" fill="#060c18" stroke="#5a9aee" stroke-width="1.5"/>
+  <circle cx="114"  cy="86"   r="2.5" fill="#060c18" stroke="#2a4a80" stroke-width="1"/>
+  <circle cx="-114" cy="-86"  r="2.5" fill="#060c18" stroke="#2a4a80" stroke-width="1"/>
+
+  <!-- Left brace { -->
+  <path d="M -36,-84 C -50,-84 -64,-76 -64,-60 L -64,-42 C -64,-30 -74,-24 -84,0 C -74,24 -64,30 -64,42 L -64,60 C -64,76 -50,84 -36,84"
+    fill="none" stroke="url(#brace)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="-86" cy="0" r="8"   fill="#060e1e" stroke="#80ccff" stroke-width="3"/>
+  <circle cx="-86" cy="0" r="4"   fill="#60aaff"/>
+  <circle cx="-86" cy="0" r="1.8" fill="#d0eeff"/>
+
+  <!-- Right brace } -->
+  <path d="M 36,-84 C 50,-84 64,-76 64,-60 L 64,-42 C 64,-30 74,-24 84,0 C 74,24 64,30 64,42 L 64,60 C 64,76 50,84 36,84"
+    fill="none" stroke="url(#brace)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="86" cy="0" r="8"   fill="#060e1e" stroke="#80ccff" stroke-width="3"/>
+  <circle cx="86" cy="0" r="4"   fill="#60aaff"/>
+  <circle cx="86" cy="0" r="1.8" fill="#d0eeff"/>
+
+  <!-- Network edges -->
+  <line x1="0"  y1="-14" x2="0"  y2="-46" stroke="#5aaaee" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="8"  y1="8"   x2="26" y2="36"  stroke="#5aaaee" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="-8" y1="8"  x2="-26" y2="36"  stroke="#5aaaee" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="6"  y1="-38" x2="28" y2="30"  stroke="#2a5a9a" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="-6" y1="-38" x2="-28" y2="30" stroke="#2a5a9a" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="20" y1="42"  x2="-20" y2="42" stroke="#2a5a9a" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 4"/>
+
+  <!-- Hub -->
+  <circle cx="0" cy="0" r="20"  fill="none"        stroke="#2a5080" stroke-width="1"/>
+  <circle cx="0" cy="0" r="15"  fill="url(#nfill)" stroke="#5aaaee" stroke-width="3"/>
+  <circle cx="0" cy="0" r="9"   fill="#060e1e"     stroke="#3a6aaa" stroke-width="1.5"/>
+  <circle cx="0" cy="0" r="5"   fill="#5aaaff"/>
+  <circle cx="0" cy="0" r="2"   fill="#d0eeff"/>
+
+  <!-- Top node -->
+  <circle cx="0"  cy="-52" r="17"  fill="url(#nfill)" stroke="#4a8acc" stroke-width="2.5"/>
+  <circle cx="0"  cy="-52" r="11"  fill="#060e1e"     stroke="#2a5080" stroke-width="1"/>
+  <rect x="-7" y="-59" width="14" height="4.5" rx="1.5" fill="#081628" stroke="#3a6aaa" stroke-width="1"/>
+  <rect x="-7" y="-53" width="14" height="4.5" rx="1.5" fill="#081628" stroke="#3a6aaa" stroke-width="1"/>
+  <rect x="-7" y="-47" width="14" height="4.5" rx="1.5" fill="#081628" stroke="#3a6aaa" stroke-width="1"/>
+  <circle cx="5" cy="-57" r="2.2" fill="#00ee55"/>
+  <circle cx="5" cy="-51" r="2.2" fill="#2299ff"/>
+  <circle cx="5" cy="-45" r="2.2" fill="#ff4422"/>
+
+  <!-- Bottom-right node -->
+  <circle cx="26" cy="42"  r="15"  fill="url(#nfill)" stroke="#4a8acc" stroke-width="2.5"/>
+  <circle cx="26" cy="42"  r="10"  fill="#060e1e"     stroke="#2a5080" stroke-width="1"/>
+  <rect x="18" y="36" width="14" height="4.5" rx="1.5" fill="#081628" stroke="#3a6aaa" stroke-width="1"/>
+  <rect x="18" y="42" width="14" height="4.5" rx="1.5" fill="#081628" stroke="#3a6aaa" stroke-width="1"/>
+  <circle cx="30" cy="38" r="2.2" fill="#00ee55"/>
+  <circle cx="30" cy="44" r="2.2" fill="#00ee55"/>
+
+  <!-- Bottom-left node -->
+  <circle cx="-26" cy="42" r="15"  fill="url(#nfill)" stroke="#4a8acc" stroke-width="2.5"/>
+  <circle cx="-26" cy="42" r="10"  fill="#060e1e"     stroke="#2a5080" stroke-width="1"/>
+  <rect x="-36" y="36" width="14" height="4.5" rx="1.5" fill="#081628" stroke="#3a6aaa" stroke-width="1"/>
+  <rect x="-36" y="42" width="14" height="4.5" rx="1.5" fill="#081628" stroke="#3a6aaa" stroke-width="1"/>
+  <circle cx="-22" cy="38" r="2.2" fill="#2299ff"/>
+  <circle cx="-22" cy="44" r="2.2" fill="#00ee55"/>
+
+  <!-- Ellipsis -->
+  <circle cx="68" cy="74"  r="5.5" fill="#0a1428" stroke="#5aaaee" stroke-width="2"/>
+  <circle cx="68" cy="74"  r="2.5" fill="#4a9aee"/>
+  <circle cx="80" cy="82"  r="4.5" fill="#080f1e" stroke="#3a6aaa" stroke-width="1.5"/>
+  <circle cx="80" cy="82"  r="2"   fill="#2a5a8a"/>
+  <circle cx="90" cy="89"  r="3.5" fill="#060c18" stroke="#1e3a60" stroke-width="1"/>
+  <circle cx="90" cy="89"  r="1.5" fill="#1a3050"/>
+
+</svg>
