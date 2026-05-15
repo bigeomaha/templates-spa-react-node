@@ -43,13 +43,14 @@ describe("[NexusChatComp]", () => {
   });
 
   describe("happy path", () => {
-    it("should transition from welcome to chat", async () => {
+    it("should render the chat prompt with an empty initial transcript", async () => {
       render(<NexusChatComp api_base_url="http://localhost:4001" />);
-
-      fireEvent.click(screen.getByText("Start chat"));
 
       await waitFor(() => {
         expect(screen.getByLabelText("Nexus prompt")).toBeInTheDocument();
+        expect(
+          screen.getByLabelText("Select AI provider and model"),
+        ).toBeInTheDocument();
       });
     });
   });
@@ -58,7 +59,6 @@ describe("[NexusChatComp]", () => {
     it("should ignore empty prompt submissions", async () => {
       render(<NexusChatComp api_base_url="http://localhost:4001" />);
 
-      fireEvent.click(screen.getByText("Start chat"));
       fireEvent.click(screen.getByText("send"));
 
       await waitFor(() => {
@@ -70,8 +70,6 @@ describe("[NexusChatComp]", () => {
   describe("boundary conditions", () => {
     it("should render streamed assistant text", async () => {
       render(<NexusChatComp api_base_url="http://localhost:4001" />);
-
-      fireEvent.click(screen.getByText("Start chat"));
 
       const input = await screen.findByLabelText("Nexus prompt");
       fireEvent.change(input, { target: { value: "hello" } });

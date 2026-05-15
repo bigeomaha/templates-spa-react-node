@@ -10,6 +10,7 @@ import {
 import { streamChatResponse } from "../../lib/nexus-chat/sse-client";
 import type { IChatTurn, ProviderName } from "../../lib/nexus-chat/types";
 import { NexusProviderSelectorComp } from "../nexus-provider-selector/nexus-provider-selector-comp";
+import { NexusWaitingIndicatorComp } from "../nexus-waiting-indicator/nexus-waiting-indicator-comp";
 
 interface INexusState {
   turns: IChatTurn[];
@@ -173,5 +174,145 @@ export function NexusChatComp({
     }
   };
 
-  return <div></div>;
+  return (
+    <section className="nexus-chat-root" aria-label="Nexus chat content">
+      <div className="nx-metabar">
+        <div className="nx-meta-l">
+          {CAREER_META_ITEMS.map((item) => (
+            <span className="nx-meta-item" key={item.key}>
+              <span className="nx-meta-key">{item.key}</span>
+              <span className={`nx-meta-val ${item.class_name}`}>
+                {item.value}
+              </span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="nx-transcript" role="log" aria-live="polite">
+        {state.turns.map((turn, index) => {
+          const is_user = turn.role === "user";
+          const is_nexus = turn.role === "nexus";
+
+          return (
+            <React.Fragment key={turn.turn_id}>
+              <article className="nx-turn">
+                <time className="nx-ts">{turn.timestamp}</time>
+                <div className="nx-turn-body">
+                  <span
+                    className={`nx-speaker ${is_user ? "spk-you" : "spk-nexus"}`}
+                  >
+                    {is_user ? "YOU" : "NEXUS"}
+                  </span>
+
+                  {is_nexus && turn.content_html ? (
+                    <div
+                      className="nx-msg msg-nexus"
+                      dangerouslySetInnerHTML={{ __html: turn.content_html }}
+                    />
+                  ) : (
+                    <p className={`nx-msg ${is_user ? "msg-you" : "msg-nexus"}`}>
+                      {turn.content}
+                    </p>
+                  )}
+
+                  {is_nexus && turn.citations && turn.citations.length > 0 ? (
+                    <div className="nx-cites">
+                      {turn.citations.map((citation) => (
+                        <span className="nx-cite" key={`${turn.turn_id}-${citation}`}>
+                          {citation}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              </article>
+
+              {index < state.turns.length - 1 ? (
+                <div className="nx-turn-divider" aria-hidden="true" />
+              ) : null}
+            </React.Fragment>
+          );
+        })}
+
+        {state.fallback_notice ? (
+          <p className="nx-system-notice">{state.fallback_notice}</p>
+        ) : null}
+
+        {state.error_message ? (
+          <p className="nx-system-error" role="alert">
+            {state.error_message}
+          </p>
+        ) : null}
+
+        <NexusWaitingIndicatorComp
+          is_visible={state.is_streaming}
+          timestamp={nowTimestamp()}
+        />
+      </div>
+
+      <div className="nx-section-rule" aria-hidden="true" />
+
+      <div className="nx-input-zone">
+        <div className="nx-input-top">
+          <span className="nx-input-label">query //</span>
+          <div className="nx-input-controls">
+            <NexusProviderSelectorComp
+              provider={state.selected_provider}
+              model={state.selected_model}
+              is_disabled={state.is_streaming}
+              on_change={onProviderChange}
+            />
+
+            <div className="nx-input-hints">
+            <span className="nx-hint-tag">stream on</span>
+            <span className="nx-hint-tag">citations on</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="nx-input-row">
+          <span className="nx-prompt-sym">›</span>
+          <input
+            className="nx-input-field"
+            value={state.input}
+            onChange={(event): void =>
+              setState((previous_state) => ({
+                ...previous_state,
+                input: event.target.value,
+              }))
+            }
+            onKeyDown={onInputKeyDown}
+            placeholder="ask nexus anything about Eric's career..."
+            aria-label="Nexus prompt"
+          />
+          <button
+            type="button"
+            className="nx-send-btn"
+            onClick={(): void => {
+              void onSubmit();
+            }}
+            disabled={state.is_streaming}
+          >
+            send
+          </button>
+        </div>
+      </div>
+
+      <div className="nx-footer">
+        <div className="nx-footer-item">
+          <span className="nx-fpip fp-live" aria-hidden="true" />
+          sse streaming
+        </div>
+        <div className="nx-footer-item">
+          <span className="nx-fpip fp-dim" aria-hidden="true" />
+          {state.selected_provider === "claude" ? "claude haiku" : "gpt-4.1-mini"}
+        </div>
+        <div className="nx-footer-item">
+          <span className="nx-fpip fp-teal" aria-hidden="true" />
+          Mode <span className="nx-footer-mode">Deep Analysis</span>
+        </div>
+      </div>
+    </section>
+  );
 }

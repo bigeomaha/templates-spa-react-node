@@ -7,7 +7,7 @@ import { NexusProviderSelectorComp } from "./nexus-provider-selector-comp";
 
 describe("[NexusProviderSelectorComp]", () => {
   describe("happy path", () => {
-    it("should render provider and model controls", () => {
+    it("should render a single provider-model control", () => {
       const on_change = vi.fn();
 
       render(
@@ -19,8 +19,9 @@ describe("[NexusProviderSelectorComp]", () => {
         />,
       );
 
-      expect(screen.getByLabelText("Select AI provider")).toBeInTheDocument();
-      expect(screen.getByLabelText("Select model")).toBeInTheDocument();
+      expect(
+        screen.getByLabelText("Select AI provider and model"),
+      ).toBeInTheDocument();
     });
   });
 
@@ -37,13 +38,14 @@ describe("[NexusProviderSelectorComp]", () => {
         />,
       );
 
-      expect(screen.getByLabelText("Select AI provider")).toBeDisabled();
-      expect(screen.getByLabelText("Select model")).toBeDisabled();
+      expect(
+        screen.getByLabelText("Select AI provider and model"),
+      ).toBeDisabled();
     });
   });
 
   describe("boundary conditions", () => {
-    it("should reset model when provider changes", () => {
+    it("should change provider and model together from one selection", () => {
       const on_change = vi.fn();
 
       render(
@@ -55,8 +57,8 @@ describe("[NexusProviderSelectorComp]", () => {
         />,
       );
 
-      fireEvent.change(screen.getByLabelText("Select AI provider"), {
-        target: { value: "claude" },
+      fireEvent.change(screen.getByLabelText("Select AI provider and model"), {
+        target: { value: "claude|claude-3-5-haiku-latest" },
       });
 
       expect(on_change).toHaveBeenCalledWith(

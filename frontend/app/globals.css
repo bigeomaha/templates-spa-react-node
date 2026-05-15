@@ -944,7 +944,7 @@ body.window-action-cursor-resize * {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 18px;
+  padding: 0;
   color: rgba(225, 233, 248, 0.86);
 }
 
@@ -1070,7 +1070,14 @@ body.window-action-cursor-resize * {
   min-height: 0;
   background: transparent;
   display: flex;
+  flex-direction: column;
   align-items: stretch;
+}
+
+.nexus-chat-empty-body {
+  flex: 1;
+  min-height: 0;
+  background: transparent;
 }
 
 .nx-panel {
@@ -1151,6 +1158,7 @@ body.window-action-cursor-resize * {
   align-items: center;
   padding: 8px 20px;
   background: #0a0812;
+  border-top: 2px solid #5a30a8;
   border-bottom: 2px solid #4a2890;
 }
 
@@ -1161,7 +1169,7 @@ body.window-action-cursor-resize * {
 
 .nx-meta-item {
   font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   color: #c0b0e0;
   letter-spacing: 0.08em;
@@ -1180,7 +1188,7 @@ body.window-action-cursor-resize * {
 
 .nx-meta-key {
   color: #a090c0;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   margin-right: 5px;
 }
@@ -1188,13 +1196,13 @@ body.window-action-cursor-resize * {
 .nx-meta-val {
   color: #c080ff;
   font-weight: 500;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .nx-meta-val-teal {
   color: #20c0a0;
   font-weight: 500;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .val-amber {
@@ -1296,6 +1304,19 @@ body.window-action-cursor-resize * {
   color: #b0a0d8;
 }
 
+.msg-nexus strong {
+  color: #e0d0ff;
+  font-weight: 500;
+}
+
+.msg-nexus .hl-teal {
+  color: #30d0b0;
+}
+
+.msg-nexus .hl-pur {
+  color: #c080ff;
+}
+
 .nx-turn-divider {
   height: 1px;
   background: linear-gradient(
@@ -1378,6 +1399,12 @@ body.window-action-cursor-resize * {
   letter-spacing: 0.1em;
 }
 
+.nx-input-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .nx-input-hints {
   display: flex;
   gap: 10px;
@@ -1394,19 +1421,9 @@ body.window-action-cursor-resize * {
   text-transform: lowercase;
 }
 
-.nx-provider-row {
-  margin-bottom: 10px;
+.nx-provider-inline {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.nx-provider-label {
-  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
-  font-size: 10px;
-  color: #a090c0;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .nx-provider-select {
@@ -1417,6 +1434,17 @@ body.window-action-cursor-resize * {
   padding: 5px 8px;
   font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 12px;
+}
+
+.nx-provider-select-compact {
+  min-width: 142px;
+  max-width: 170px;
+  padding: 3px 8px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #b9abd9;
+  border-color: #3f2b74;
+  background: rgba(17, 13, 35, 0.92);
 }
 
 .nx-input-row {

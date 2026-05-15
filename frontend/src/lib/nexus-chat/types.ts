@@ -9,6 +9,7 @@ export interface IChatTurn {
   turn_id: string;
   role: "user" | "nexus" | "system";
   content: string;
+  content_html?: string;
   timestamp: string;
   citations?: string[];
 }

@@ -13,52 +13,54 @@ interface INexusProviderSelectorCompProps {
 const GPT_MODELS = ["gpt-4.1-mini"];
 const CLAUDE_MODELS = ["claude-3-5-haiku-latest", "claude-3-5-sonnet-latest"];
 
+const PROVIDER_MODEL_OPTIONS = [
+  {
+    value: "gpt|gpt-4.1-mini",
+    label: "GPT 4.1-mini",
+  },
+  {
+    value: "claude|claude-3-5-haiku-latest",
+    label: "Claude Haiku",
+  },
+  {
+    value: "claude|claude-3-5-sonnet-latest",
+    label: "Claude Sonnet",
+  },
+] as const;
+
 export function NexusProviderSelectorComp({
   provider,
   model,
   is_disabled,
   on_change,
 }: INexusProviderSelectorCompProps): JSX.Element {
-  const current_models = provider === "gpt" ? GPT_MODELS : CLAUDE_MODELS;
+  const selected_value = `${provider}|${model}`;
 
-  const onProviderChange = (event: ChangeEvent<HTMLSelectElement>): void => {
-    const next_provider = event.target.value as ProviderName;
-    const default_model =
-      next_provider === "gpt" ? GPT_MODELS[0] : CLAUDE_MODELS[0];
+  const onSelectionChange = (event: ChangeEvent<HTMLSelectElement>): void => {
+    const [next_provider, next_model] = event.target.value.split("|");
 
-    on_change(next_provider, default_model);
-  };
-
-  const onModelChange = (event: ChangeEvent<HTMLSelectElement>): void => {
-    on_change(provider, event.target.value);
+    if (
+      (next_provider === "gpt" || next_provider === "claude") &&
+      typeof next_model === "string" &&
+      next_model.length > 0
+    ) {
+      on_change(next_provider, next_model);
+    }
   };
 
   return (
-    <div className="nx-provider-row">
-      <label className="nx-provider-label" htmlFor="nx-provider-select">
-        provider
-      </label>
+    <div className="nx-provider-inline">
       <select
         id="nx-provider-select"
-        className="nx-provider-select"
-        value={provider}
-        onChange={onProviderChange}
+        className="nx-provider-select nx-provider-select-compact"
+        value={selected_value}
+        onChange={onSelectionChange}
         disabled={is_disabled}
-        aria-label="Select AI provider"
+        aria-label="Select AI provider and model"
       >
-        <option value="gpt">GPT</option>
-        <option value="claude">Claude</option>
-      </select>
-      <select
-        className="nx-provider-select"
-        value={model}
-        onChange={onModelChange}
-        disabled={is_disabled}
-        aria-label="Select model"
-      >
-        {current_models.map((model_name) => (
-          <option key={model_name} value={model_name}>
-            {model_name}
+        {PROVIDER_MODEL_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>
