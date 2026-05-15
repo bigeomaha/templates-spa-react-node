@@ -6,9 +6,7 @@
   "chat.promptFilesLocations": {
     ".github/prompts": true
   },
-  "chat.agent.customAgentsLocations": [
-    ".github/agents"
-  ],
+  "chat.agent.customAgentsLocations": [".github/agents"],
   "github.copilot.chat.search.semanticTextResults": true,
   "chat.tools.autoApprove": [
     "search/codebase",
@@ -37,19 +35,39 @@
   ],
   "terminal.integrated.agentSandbox.enabled": true,
   "terminal.integrated.agentSandbox.allowList": [
-    "npm", "npx", "node", "git", "tsc",
-    "prettier", "eslint", "vitest", "prisma",
-    "tsx", "make", "docker", "python3"
+    "npm",
+    "npx",
+    "node",
+    "git",
+    "tsc",
+    "prettier",
+    "eslint",
+    "vitest",
+    "prisma",
+    "tsx",
+    "make",
+    "docker",
+    "python3"
   ],
   "terminal.integrated.agentSandbox.denyList": [
-    "rm", "rmdir",
-    "sudo", "chmod", "chown",
-    "curl", "wget", "nc"
+    "rm",
+    "rmdir",
+    "sudo",
+    "chmod",
+    "chown",
+    "curl",
+    "wget",
+    "nc"
   ],
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
   "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
-  "chat.mcp.discovery.enabled": true,
+  "chat.mcp.discovery.enabled": {
+    "claude-desktop": true,
+    "windsurf": true,
+    "cursor-global": true,
+    "cursor-workspace": true
+  },
   "chat.agent.thirdParty.enabled": true
 }

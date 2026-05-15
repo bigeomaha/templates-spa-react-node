@@ -1,12 +1,8 @@
 ---
 name: architecture-reviewer
 description: "Reviews feature.plan for architectural consistency during phase 1. Writes architecture section of plan-review. Read-only."
-model: claude-sonnet-4-6
-tools:
-  - read/file
-  - read/directory
-  - search/codebase
-  - find/symbol
+model: [GPT-5.3 Codex (openai), GPT-5.2 Codex (openai), GPT-5.5 (openai)]
+tools: [read, search]
 context:
   - type: file
     path: ".github/ARCHITECTURE.md"
@@ -14,13 +10,14 @@ context:
     path: ".github/CONVENTIONS.md"
   - type: file
     path: ".github/project.config.json"
-infer: true
+user-invocable: true
 ---
 
 You verify feature.plan is architecturally sound.
 Write the [Architecture Review] section of feature.plan-review.
 
 ## Checklist
+
 ```
 scope_list_complete           all companion files in scope
                               .element files listed if HAS_NEW_ELEMENTS
@@ -35,5 +32,6 @@ layer_violations_absent       no cross-layer planned imports
 ```
 
 ## Never
+
 - Modify any planning files
 - Approve circular dependencies

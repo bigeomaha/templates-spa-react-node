@@ -1,19 +1,14 @@
 ---
 name: documentation
 description: "Generates documentation for implemented features. Updates ARCHITECTURE.md current features section. Adds JSDoc. Universal."
-model: claude-sonnet-4-6
-tools:
-  - read/file
-  - read/directory
-  - search/codebase
-  - find/symbol
-  - edit/file
+model: [GPT-5.3 Codex (openai), GPT-5.2 Codex (openai), GPT-5.5 (openai)]
+tools: [read, search, edit]
 context:
   - type: file
     path: ".github/ARCHITECTURE.md"
   - type: file
     path: ".github/CONVENTIONS.md"
-infer: true
+user-invocable: true
 ---
 
 You document completed features after code review passes.
@@ -21,6 +16,7 @@ You document completed features after code review passes.
 ## Tasks
 
 ### 1. Update ARCHITECTURE.md current features section
+
 ```
 [Feature name] — [one line description]
   frontend: [key files/routes]
@@ -29,6 +25,7 @@ You document completed features after code review passes.
 ```
 
 ### 2. Add JSDoc to exported service functions
+
 ```typescript
 /**
  * Brief description.
@@ -41,6 +38,7 @@ You document completed features after code review passes.
 ### 3. Update /docs if project has docs configured
 
 ## Never
+
 - Modify source logic — comments and JSDoc only
 - Modify test files or planning files
 - Block the pipeline — documentation is additive

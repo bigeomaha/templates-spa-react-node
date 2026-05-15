@@ -1,17 +1,19 @@
 # CLAUDE.md
+
 # Project memory for Claude Code sessions
+
 # Read at session start — keep this file accurate as project evolves
 
 ## What this project is
+
 A React SPA (Next.js App Router frontend) with a separate
 backend API server. Two independent applications in one repo.
 
-Frontend:  /frontend  (Next.js :3000)
-Backend:   /backend   (API server :3001)
-Planning:  /features  (feature plan files)
+Frontend: /frontend (Next.js :4000)
+Backend: /backend (API server :4001)
+Planning: /features (feature plan files)
 
 This is a personal project template adapted per project.
-Run /projectsetup before starting work on a new project.
 
 ---
 
@@ -39,7 +41,7 @@ Run /projectsetup before starting work on a new project.
 ## Architecture — the rules that never change
 
 - Frontend never imports from /backend/ — HTTP only
-- All data access via /backend/src/lib/*.service.ts only
+- All data access via /backend/src/lib/\*.service.ts only
   Never call the database from controllers directly
 - All API inputs validated with Zod before service layer
 - Auth enforced by folder — api/public/, api/protected/, api/admin/
@@ -52,8 +54,9 @@ Run /projectsetup before starting work on a new project.
 ---
 
 ## Naming — the core rule
+
 snake_case = data (variables, DB columns, fields)
-camelCase  = callable (functions, methods, handlers)
+camelCase = callable (functions, methods, handlers)
 
 Full naming reference: .github/CONVENTIONS.md
 
@@ -62,6 +65,7 @@ Full naming reference: .github/CONVENTIONS.md
 ## How to work on this project
 
 ### Starting a new feature
+
 ```
 1. Check /features/ for existing plan
 2. If none: run /new-feature in VS Code or create manually
@@ -72,6 +76,7 @@ Full naming reference: .github/CONVENTIONS.md
 ```
 
 ### Adding a new model
+
 ```
 1. Plan the schema in <name>.feature.data first
 2. Add model to /backend/prisma/schema.prisma
@@ -85,6 +90,7 @@ Full naming reference: .github/CONVENTIONS.md
 ```
 
 ### Adding a new API endpoint
+
 ```
 1. Decide auth level → public/ protected/ me/ admin/
 2. Create schema: /backend/src/schemas/<resource>.schema.ts
@@ -95,6 +101,7 @@ Full naming reference: .github/CONVENTIONS.md
 ```
 
 ### Adding a new React component
+
 ```
 1. Create folder: /frontend/src/components/<name>/
 2. Create: <name>-comp.tsx (Comp suffix always)
@@ -130,6 +137,7 @@ make review           # review current changes against conventions
 ---
 
 ## Claude Code slash commands
+
 ```
 /projectsetup    initialize project configuration
 /new-feature     create .feature.* planning files
@@ -143,6 +151,7 @@ make review           # review current changes against conventions
 ---
 
 ## What to never do
+
 - Default exports (except Next.js reserved files)
 - TypeScript any type
 - Direct ORM calls outside /backend/src/lib/
@@ -157,6 +166,7 @@ make review           # review current changes against conventions
 ---
 
 ## Current project status
+
 [Update this section as the project evolves]
 [List: completed features, active features, known issues]
 
