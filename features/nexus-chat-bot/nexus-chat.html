@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nexus — Career Intelligence</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #1e1c2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 40px 20px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* ── page bg: subtle radial so it's not flat black ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 30% 20%, #2e2050 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 75% 80%, #1a2840 0%, transparent 55%),
+      #1e1c2e;
+    z-index: 0;
+  }
+
+  /* gradient border wrapper */
+  .nx-window-outer {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 780px;
+    border-radius: 15px;
+    padding: 1.5px;
+    /* gradient: purple top-left → teal bottom-right, no bottom border */
+    background: linear-gradient(
+      135deg,
+      #9040e0 0%,
+      #c080ff 20%,
+      #5a30a8 50%,
+      #18d4a8 80%,
+      #0e8060 100%
+    );
+    /* clip bottom: mask off the bottom edge so only top/left/right glow */
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      black 0%, black 92%, transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      black 0%, black 92%, transparent 100%
+    );
+    box-shadow: 0 32px 80px rgba(15, 10, 35, 0.6);
+  }
+
+  .nx-window {
+    position: relative;
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(160deg, #2a2545 0%, #232040 40%, #1e2038 100%);
+  }
+
+  /* ── TITLE BAR ── */
+  .nx-titlebar {
+    display: flex;
+    align-items: center;
+    padding: 14px 18px 13px;
+    background: #000000;
+    border-bottom: 2px solid #5a30a8;
+    gap: 14px;
+  }
+
+
+  /* wordmark: NEXUS bold + descriptor muted mono */
+  .nx-title-center {
+    flex: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 10px;
+  }
+  .nx-wordmark {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #d0a8ff;
+  }
+  .nx-wordmark-sep {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #b0a0d0;
+    font-weight: 300;
+  }
+  .nx-wordmark-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #c0b0e0;
+    letter-spacing: 0.12em;
+    font-weight: 400;
+    text-transform: uppercase;
+  }
+  .nx-wordmark-sub .sub-accent { color: #20c0a0; }
+
+  /* logo in titlebar */
+  .nx-logo {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+
+
+  /* ── META BAR ── */
+  .nx-metabar {
+    display: flex;
+    align-items: center;
+    padding: 8px 20px;
+    background: #0a0812;
+    border-bottom: 2px solid #4a2890;
+  }
+  .nx-meta-l {
+    display: flex;
+    gap: 0;
+    align-items: center;
+  }
+  .nx-meta-item {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    color: #c0b0e0;
+    letter-spacing: 0.08em;
+    padding: 0 16px;
+    border-right: 1px solid #3a2070;
+    text-transform: uppercase;
+  }
+  .nx-meta-item:first-child { padding-left: 0; }
+  .nx-meta-item:last-child { border-right: none; }
+  .nx-meta-key { color: #a090c0; font-size: 9px; letter-spacing: 0.1em; margin-right: 5px; }
+  .nx-meta-val {
+    color: #c080ff;
+    font-weight: 500;
+    font-size: 11px;
+  }
+  .nx-meta-val-teal { color: #20c0a0; font-weight: 500; font-size: 11px; }
+  .val-amber { color: #e8a030 !important; }
+  .val-blue  { color: #60a8f0 !important; }
+  .val-coral { color: #e06858 !important; }
+  .nx-meta-r { display: flex; gap: 8px; align-items: center; }
+  .nx-meta-icon {
+    font-size: 14px;
+    color: #b0a0d0;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .nx-meta-icon:hover { color: #d0b8ff; }
+
+  /* ── TRANSCRIPT ── */
+  .nx-transcript {
+    padding: 28px 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 360px;
+  }
+
+  /* turn row */
+  .nx-turn {
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    gap: 0 16px;
+  }
+
+  .nx-ts {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #b0a0d0;
+    text-align: right;
+    padding-top: 3px;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  .nx-turn-body { display: flex; flex-direction: column; gap: 8px; }
+
+  /* speaker labels */
+  .nx-speaker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+  /* YOU — teal, with a short diagonal tick prefix */
+  .spk-you {
+    color: #18d4a8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .spk-you::before {
+    content: '';
+    display: block;
+    width: 4px;
+    height: 14px;
+    background: #18d4a8;
+    border-radius: 2px;
+    opacity: 0.7;
+  }
+  .spk-nexus {
+    color: #c080ff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .spk-nexus::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #8040d0);
+  }
+
+  /* message text */
+  .nx-msg {
+    font-size: 14px;
+    line-height: 1.75;
+    font-family: 'Syne', sans-serif;
+    font-weight: 400;
+  }
+  .msg-you { color: #6888b0; }
+  .msg-nexus { color: #b0a0d8; }
+  .msg-nexus strong { color: #e0d0ff; font-weight: 500; }
+  .msg-nexus .hl-teal { color: #30d0b0; }
+  .msg-nexus .hl-pur  { color: #c080ff; }
+
+  /* divider between turns */
+  .nx-turn-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #6040a0 25%, #6040a0 75%, transparent);
+    margin-left: 66px;
+  }
+
+  /* project citations */
+  .nx-cites {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .nx-cite {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #e07840;
+    background: none;
+    border: none;
+    border-bottom: 1px solid rgba(220, 100, 50, 0.4);
+    padding: 0 0 1px 0;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+    border-radius: 0;
+  }
+  .nx-cite:hover { color: #f0a060; border-color: rgba(240, 140, 80, 0.7); }
+  .nx-cite::before { content: '↗ '; opacity: 0.6; font-size: 10px; }
+
+  /* ── GENERATING: oscilloscope waveform ── */
+  .nx-typing-row {
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    gap: 0 16px;
+    align-items: center;
+  }
+  .nx-osc-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nx-osc {
+    width: 140px;
+    height: 28px;
+    overflow: visible;
+  }
+  /* the waveform path draws itself */
+  .nx-osc-line {
+    fill: none;
+    stroke: #b060ff;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    animation: oscDraw 1.8s cubic-bezier(0.4,0,0.2,1) infinite;
+  }
+  .nx-osc-line-2 {
+    fill: none;
+    stroke: #18d4a8;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 220;
+    stroke-dashoffset: 220;
+    animation: oscDraw 1.8s cubic-bezier(0.4,0,0.2,1) infinite 0.9s;
+    opacity: 0.5;
+  }
+  @keyframes oscDraw {
+    0%   { stroke-dashoffset: 220; opacity: 0; }
+    10%  { opacity: 1; }
+    60%  { stroke-dashoffset: 0; opacity: 1; }
+    85%  { stroke-dashoffset: 0; opacity: 0.6; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  /* scan cursor line */
+  .nx-osc-cursor {
+    stroke: #7030cc;
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+    animation: cursorScan 1.8s cubic-bezier(0.4,0,0.2,1) infinite;
+  }
+  @keyframes cursorScan {
+    0%   { transform: translateX(0px); opacity: 0; }
+    10%  { opacity: 1; }
+    85%  { transform: translateX(136px); opacity: 0.8; }
+    100% { transform: translateX(136px); opacity: 0; }
+  }
+  /* peak dot */
+  .nx-osc-peak {
+    fill: #06020e;
+    stroke: #d090ff;
+    stroke-width: 2;
+    animation: peakPop 1.8s ease-in-out infinite;
+  }
+  .nx-osc-peak-inner {
+    fill: #d090ff;
+    animation: peakPop 1.8s ease-in-out infinite;
+  }
+  @keyframes peakPop {
+    0%, 20% { opacity: 0; }
+    40%     { opacity: 1; }
+    80%     { opacity: 1; }
+    100%    { opacity: 0; }
+  }
+  /* grid lines */
+  .nx-osc-grid {
+    stroke: #1e1248;
+    stroke-width: 0.5;
+  }
+  .nx-osc-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #8060b8;
+    letter-spacing: 0.1em;
+    animation: labelPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes labelPulse {
+    0%, 100% { opacity: 0.5; }
+    50%      { opacity: 1; }
+  }
+
+  /* ── DIVIDER LINE above input ── */
+  .nx-section-rule {
+    height: 1px;
+    background: rgba(120, 90, 190, 0.6);
+    margin: 0 28px;
+    position: relative;
+  }
+  .nx-section-rule::after {
+    content: '';
+    position: absolute;
+    left: 20%;
+    width: 10%;
+    height: 1px;
+    background: #8040d0;
+    top: 0;
+  }
+
+  /* ── INPUT ZONE ── */
+  .nx-input-zone {
+    padding: 14px 28px 16px;
+    background: rgba(8, 6, 20, 0.88);
+  }
+
+  .nx-input-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .nx-input-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #c0b0e0;
+    letter-spacing: 0.1em;
+  }
+  .nx-input-hints {
+    display: flex;
+    gap: 10px;
+  }
+  .nx-hint-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: #b0a0cc;
+    border: 1px solid #302550;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.06em;
+  }
+
+  /* the actual input row */
+  .nx-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(30, 24, 58, 0.9);
+    border: 1px solid #5a35a0;
+    border-radius: 8px;
+    padding: 10px 14px;
+  }
+  .nx-input-row:focus-within {
+    border-color: #5a30a0;
+    box-shadow: 0 0 0 3px rgba(90, 48, 160, 0.15);
+  }
+
+  .nx-prompt-sym {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: #a880e0;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .nx-input-field {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #9070c0;
+    caret-color: #9040e0;
+    min-width: 0;
+  }
+  .nx-input-field::placeholder {
+    color: #c0b0e0;
+  }
+
+  .nx-send-btn {
+    background: rgba(30, 140, 80, 0.5);
+    border: 1px solid #1a8050;
+    border-radius: 5px;
+    padding: 6px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: #40e090;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+    flex-shrink: 0;
+  }
+  .nx-send-btn:hover {
+    background: rgba(40, 180, 100, 0.5);
+    border-color: #30c070;
+    color: #60f0a8;
+  }
+
+  /* ── FOOTER ── */
+  .nx-footer {
+    display: flex;
+    gap: 0;
+    padding: 7px 20px;
+    background: rgba(18, 14, 38, 0.85);
+    border-top: 1px solid #302550;
+    align-items: center;
+    justify-content: center;
+  }
+  .nx-footer-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: #b0a0d0;
+    letter-spacing: 0.07em;
+    padding: 0 18px;
+    border-right: 1px solid #2a2050;
+  }
+  .nx-footer-item:first-child { padding-left: 18px; }
+  .nx-footer-item:last-child { border-right: none; }
+  .nx-fpip {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .fp-live { background: #20c0a0; animation: pipPulse 2s ease-in-out infinite; }
+  .fp-pur  { background: #8040d0; }
+  .fp-dim  { background: #4a3878; }
+  .fp-teal { background: #18d4a8; animation: pipPulse 2s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<div class="nx-window-outer"><div class="nx-window">
+
+  <!-- title bar: logo left, wordmark center, empty right spacer for balance -->
+  <div class="nx-titlebar">
+    <svg class="nx-logo" viewBox="-102 -102 204 204" xmlns="http://www.w3.org/2000/svg">
+      <line x1="-82" y1="-54" x2="82" y2="-54" stroke="#1e0e40" stroke-width="0.75"/>
+      <line x1="-82" y1="0"   x2="82" y2="0"   stroke="#221244" stroke-width="1" stroke-dasharray="4 6"/>
+      <line x1="-82" y1="54"  x2="82" y2="54"  stroke="#1e0e40" stroke-width="0.75"/>
+      <line x1="-38" y1="-80" x2="-38" y2="80" stroke="#1e0e40" stroke-width="0.75"/>
+      <line x1="0"   y1="-80" x2="0"   y2="80" stroke="#1e0e40" stroke-width="0.75"/>
+      <line x1="38"  y1="-80" x2="38"  y2="80" stroke="#1e0e40" stroke-width="0.75"/>
+      <polyline
+        points="-100,0  -60,0  -54,4  -48,-32  -42,28  -36,0  -22,0  -14,6  -6,-76  2,70  10,-30  18,22  26,0  100,0"
+        fill="none" stroke="#b060ff" stroke-width="4.5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="-48" cy="-32" r="5"   fill="#06020e" stroke="#c080ff" stroke-width="2.5"/>
+      <circle cx="-48" cy="-32" r="2.5" fill="#c080ff"/>
+      <circle cx="-6"  cy="-76" r="6.5" fill="#06020e" stroke="#d090ff" stroke-width="2.5"/>
+      <circle cx="-6"  cy="-76" r="3.5" fill="#d090ff"/>
+      <circle cx="-6"  cy="-76" r="1.5" fill="#ffffff"/>
+      <circle cx="2"   cy="70"  r="5.5" fill="#06020e" stroke="#c080ff" stroke-width="2.5"/>
+      <circle cx="2"   cy="70"  r="2.5" fill="#c080ff"/>
+      <circle cx="26"  cy="0"   r="4.5" fill="#06020e" stroke="#b060ff" stroke-width="2"/>
+      <circle cx="26"  cy="0"   r="2"   fill="#b060ff"/>
+      <line x1="26" y1="-82" x2="26" y2="82" stroke="#7030cc" stroke-width="1.5" stroke-dasharray="3 4" stroke-linecap="round"/>
+    </svg>
+    <div class="nx-title-center">
+      <span class="nx-wordmark">Nexus</span>
+      <span class="nx-wordmark-sep">/</span>
+      <span class="nx-wordmark-sub">Career <span class="sub-accent">Intelligence</span></span>
+    </div>
+    <div style="width:38px; flex-shrink:0;"></div>
+  </div>
+
+  <!-- meta bar: context items left, LIVE badge right -->
+  <div class="nx-metabar">
+    <div class="nx-meta-l">
+      <span class="nx-meta-item">
+        <span class="nx-meta-key">Experience</span><span class="nx-meta-val val-amber">20+ Yrs</span>
+      </span>
+      <span class="nx-meta-item">
+        <span class="nx-meta-key">Projects</span><span class="nx-meta-val val-blue">12 Loaded</span>
+      </span>
+      <span class="nx-meta-item">
+        <span class="nx-meta-key">Skills</span><span class="nx-meta-val-teal">60+ Domains</span>
+      </span>
+      <span class="nx-meta-item">
+        <span class="nx-meta-key">Arch</span><span class="nx-meta-val val-coral">SaaS · AI · Infra</span>
+      </span>
+    </div>
+
+  </div>
+
+  <!-- transcript -->
+  <div class="nx-transcript">
+
+    <!-- turn: you -->
+    <div class="nx-turn">
+      <div class="nx-ts">09:14</div>
+      <div class="nx-turn-body">
+        <div class="nx-speaker spk-you">you</div>
+        <p class="nx-msg msg-you">How does Eric approach AI governance in production systems?</p>
+      </div>
+    </div>
+
+    <div class="nx-turn-divider"></div>
+
+    <!-- turn: nexus -->
+    <div class="nx-turn">
+      <div class="nx-ts">09:14</div>
+      <div class="nx-turn-body">
+        <span class="nx-speaker spk-nexus">nexus</span>
+        <p class="nx-msg msg-nexus">
+          The core posture is <strong>code-enforced boundaries rather than LLM self-governance</strong> — a distinction that shows up clearly in BEACON.<br><br>
+          The <span class="hl-teal">QueryBlueprint</span> validation layer sits between the model and the warehouse. Every operation the AI wants to execute is validated against a sanctioned set of parameterized, read-only queries before anything touches the database. Expected row ranges are enforced at the code layer, not the prompt layer.<br><br>
+          The reasoning: prompts can drift under adversarial input or model updates. <span class="hl-pur">Code doesn't.</span> That asymmetry makes code-level enforcement the only reliable governance primitive for production AI operating on live financial data.
+        </p>
+        <div class="nx-cites">
+          <span class="nx-cite">BEACON</span>
+          <span class="nx-cite">Coaching AI</span>
+          <span class="nx-cite">VisionPlan Pro</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nx-turn-divider"></div>
+
+    <!-- turn: you -->
+    <div class="nx-turn">
+      <div class="nx-ts">09:16</div>
+      <div class="nx-turn-body">
+        <div class="nx-speaker spk-you">you</div>
+        <p class="nx-msg msg-you">How did the coaching AI governance model differ from BEACON?</p>
+      </div>
+    </div>
+
+    <div class="nx-turn-divider"></div>
+
+    <!-- generating: oscilloscope waveform indicator -->
+    <div class="nx-typing-row">
+      <div class="nx-ts">09:16</div>
+      <div class="nx-osc-wrap">
+        <svg class="nx-osc" viewBox="0 0 140 28" xmlns="http://www.w3.org/2000/svg">
+          <!-- grid -->
+          <line class="nx-osc-grid" x1="0" y1="14" x2="140" y2="14"/>
+          <line class="nx-osc-grid" x1="46" y1="2"  x2="46"  y2="26"/>
+          <line class="nx-osc-grid" x1="93" y1="2"  x2="93"  y2="26"/>
+          <!-- teal ghost echo -->
+          <polyline class="nx-osc-line-2"
+            points="0,14 18,14 22,16 26,10 30,18 34,14 50,14 54,17 58,4 62,24 66,9 70,17 74,14 140,14"/>
+          <!-- main purple wave — matches logo signal shape -->
+          <polyline class="nx-osc-line"
+            points="0,14 18,14 22,16 26,10 30,18 34,14 50,14 54,17 58,4 62,24 66,9 70,17 74,14 140,14"/>
+          <!-- scan cursor -->
+          <line class="nx-osc-cursor" x1="2" y1="2" x2="2" y2="26"/>
+          <!-- peak dot at apex -->
+          <circle class="nx-osc-peak" cx="58" cy="4" r="3.5"/>
+          <circle class="nx-osc-peak-inner" cx="58" cy="4" r="1.5"/>
+        </svg>
+        <span class="nx-osc-label">processing</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nx-section-rule"></div>
+
+  <!-- input zone -->
+  <div class="nx-input-zone">
+    <div class="nx-input-top">
+      <span class="nx-input-label">query //</span>
+      <div class="nx-input-hints">
+        <span class="nx-hint-tag">stream on</span>
+        <span class="nx-hint-tag">citations on</span>
+      </div>
+    </div>
+    <div class="nx-input-row">
+      <span class="nx-prompt-sym">›</span>
+      <input
+        class="nx-input-field"
+        type="text"
+        placeholder="ask nexus anything about Eric's career..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="nx-send-btn">send</button>
+    </div>
+  </div>
+
+  <!-- footer -->
+  <div class="nx-footer">
+    <div class="nx-footer-item"><div class="nx-fpip fp-live"></div>sse streaming</div>
+    <div class="nx-footer-item"><div class="nx-fpip fp-dim"></div>claude sonnet 4</div>
+    <div class="nx-footer-item"><div class="nx-fpip fp-teal"></div>Mode&nbsp;<span style="color:#18d4a8;font-weight:500;">Deep Analysis</span></div>
+  </div>
+
+</div></div>
+
+</body>
+</html>
