@@ -1,8 +1,8 @@
 ---
 name: orchestrator
-description: "Coordinates the full feature pipeline. Reads filesystem state to determine current stage and routes to the correct agent. Never writes code or plan files."
+description: "Coordinates the full feature pipeline. Reads filesystem state to determine current stage and routes to the correct agent. Only writes files as needed if the pipeline stage requires it (e.g., creating review stubs). Never writes code, plans, or reviews content."
 model: [GPT-5.3 Codex (openai), GPT-5.2 Codex (openai), GPT-5.5 (openai)]
-tools: [read, search, agent, todo]
+tools: [execute, read, edit, search, web, agent, todo]
 context:
   - type: file
     path: ".github/ARCHITECTURE.md"
