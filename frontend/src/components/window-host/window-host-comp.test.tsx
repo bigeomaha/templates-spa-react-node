@@ -17,6 +17,7 @@ const definitions: IWindowDefinition[] = [
     window_id: "about-eric-window",
     app_key: "about-eric",
     title: "About Eric",
+    window_title_html: '<span class="window-title-primary">About Eric</span>',
     can_show_search: true,
     is_search_visible_by_default: true,
     search_placeholder: "Search about Eric...",

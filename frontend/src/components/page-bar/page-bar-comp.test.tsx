@@ -5,10 +5,23 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const open_window_by_app_key_mock = vi.fn();
+
+vi.mock("../../lib/window-registry/window-registry-provider", () => {
+  return {
+    useWindowRegistry: () => ({
+      actions: {
+        openWindowByAppKey: open_window_by_app_key_mock,
+      },
+    }),
+  };
+});
+
 import { PageBarComp } from "./page-bar-comp";
 
 afterEach((): void => {
   vi.useRealTimers();
+  open_window_by_app_key_mock.mockReset();
   cleanup();
 });
 
@@ -71,6 +84,16 @@ describe("[PageBarComp]", () => {
       render(<PageBarComp />);
 
       expect(screen.getAllByRole("banner")).toHaveLength(1);
+    });
+
+    it("should open ask-eric window when nexus button is clicked", () => {
+      render(<PageBarComp />);
+
+      fireEvent.click(
+        screen.getByRole("button", { name: /Open Nexus assistant/i }),
+      );
+
+      expect(open_window_by_app_key_mock).toHaveBeenCalledWith("ask-eric");
     });
   });
 });

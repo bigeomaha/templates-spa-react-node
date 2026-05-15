@@ -1,0 +1,164 @@
+FLAGS:
+  APPROVED=FALSE
+  HAS_DB_CHANGES=TRUE
+  HAS_UI_CHANGES=TRUE
+  HAS_NEW_ELEMENTS=TRUE
+  API_CHANGES=TRUE
+
+NAME:
+  nexus-chat-bot
+
+OVERVIEW:
+  Deliver a production-ready Nexus Chat experience with real SSE streaming, provider selection (GPT and Claude), resilient provider fallback, adaptive bot protection, and Railway deployment readiness.
+  The user can interact with Nexus in a live chat window, choose providers from the bottom selector, see brand-consistent waiting animation, and receive deterministic error/fallback messaging.
+  The feature also includes Nexus welcome/orbital state and single-step migration execution to Railway with rollback runbook.
+
+SCOPE:
+  IN SCOPE (FILE-COMPLETE WITH CHANGE SEMANTICS):
+  + backend/src/lib/ai-provider/ai-provider.interface.ts
+  + backend/src/lib/ai-provider/ai-provider.factory.ts
+  + backend/src/lib/ai-provider/providers/openai.provider.ts
+  + backend/src/lib/ai-provider/providers/anthropic.provider.ts
+  + backend/src/lib/rate-limit/rate-limit.service.ts
+  + backend/src/lib/captcha/turnstile.service.ts
+  + backend/src/lib/chat/chat-orchestrator.service.ts
+  + backend/src/lib/telemetry/chat-security-telemetry.service.ts
+  + backend/src/schemas/chat.schema.ts
+  + backend/src/api/public/chat/chat.controller.ts
+  + backend/src/api/public/chat/chat.routes.ts
+  + backend/src/api/public/chat/chat.stream.controller.ts
+  + backend/prisma/migrations/<generated>/migration.sql
+  + backend/prisma/schema.prisma
+  + frontend/src/components/nexus-chat/nexus-chat-comp.tsx
+  + frontend/src/components/nexus-welcome/nexus-welcome-comp.tsx
+  + frontend/src/components/nexus-provider-selector/nexus-provider-selector-comp.tsx
+  + frontend/src/components/nexus-waiting-indicator/nexus-waiting-indicator-comp.tsx
+  + frontend/src/lib/nexus-chat/sse-client.ts
+  + frontend/src/lib/nexus-chat/provider-selector.storage.ts
+  + frontend/src/lib/nexus-chat/types.ts
+  + frontend/src/components/nexus-chat/nexus-chat-comp.test.tsx
+  + frontend/src/components/nexus-provider-selector/nexus-provider-selector-comp.test.tsx
+  + docs/deployment/cloudflare.instructions.md
+  ~ backend/src/index.ts
+  ~ backend/package.json
+  ~ backend/tsconfig.json
+  ~ backend/.env.example
+  ~ frontend/src/components/system-shell/system-shell-comp.tsx
+  ~ frontend/src/components/window-frame/window-frame-comp.tsx
+  ~ frontend/app/globals.css
+  ~ frontend/app/page.tsx
+  ~ frontend/package.json
+  ~ frontend/.env.example
+  ~ package.json
+
+  DELETE SEMANTICS:
+  - None.
+
+  CONSTRAINTS:
+  - SSE only for v1 chat responses.
+  - Provider selector default is GPT on first load; local remembered selection allowed for later loads.
+  - Claude tier default is Haiku; Sonnet remains optional override.
+  - Fallback behavior includes subtle in-UI provider switch notice.
+  - No transcript persistence in v1; telemetry-only server storage.
+  - Railway migration is in-scope and executed as single-step cutover with rollback guide.
+
+DEPENDENCIES:
+  NPM PACKAGES (APPROVED FOR THIS FEATURE, AUDIT REQUIRED):
+  - openai (official OpenAI SDK)
+  - @anthropic-ai/sdk (official Anthropic SDK)
+  - ioredis (Redis client for Railway Redis counters)
+  - zod (existing, expanded schemas)
+  - eventsource-parser or equivalent minimal SSE parsing utility if needed client-side
+
+  PACKAGE RISK POLICY:
+  - Pin to stable current minor versions at implementation time.
+  - Run npm audit for backend and frontend before feature approval.
+  - HIGH/CRITICAL findings are blockers.
+
+  INTERNAL DEPENDENCIES:
+  - features/nexus-chat-implementation-guide.md
+  - features/nexus-chat.html
+  - docs/deployment/cloudflare.instructions.md
+  - features/nexus-chat-bot/nexus-chat-bot.feature.ui
+  - features/nexus-chat-bot/nexus-chat-bot.feature.apis
+  - features/nexus-chat-bot/nexus-chat-bot.feature.security
+  - features/nexus-chat-bot/nexus-chat-bot.feature.data
+  - features/nexus-chat-bot/elements/nexus-chat-comp.element
+  - features/nexus-chat-bot/elements/nexus-welcome-comp.element
+  - features/nexus-chat-bot/elements/nexus-provider-selector-comp.element
+  - features/nexus-chat-bot/elements/nexus-waiting-indicator-comp.element
+
+DATABASE CHANGES:
+  Required.
+  Reference: features/nexus-chat-bot/nexus-chat-bot.feature.data (DB_CHANGES=TRUE).
+
+EXECUTION ORDER:
+  1. Add provider abstraction contracts and concrete provider adapters:
+     - backend/src/lib/ai-provider/ai-provider.interface.ts
+     - backend/src/lib/ai-provider/providers/openai.provider.ts
+     - backend/src/lib/ai-provider/providers/anthropic.provider.ts
+     - backend/src/lib/ai-provider/ai-provider.factory.ts
+  2. Add safety envelope (rate limit, anti-automation, captcha verification, telemetry):
+     - backend/src/lib/rate-limit/rate-limit.service.ts
+     - backend/src/lib/captcha/turnstile.service.ts
+     - backend/src/lib/telemetry/chat-security-telemetry.service.ts
+  3. Add chat API schemas and SSE controllers/routes:
+     - backend/src/schemas/chat.schema.ts
+     - backend/src/api/public/chat/chat.controller.ts
+     - backend/src/api/public/chat/chat.stream.controller.ts
+     - backend/src/api/public/chat/chat.routes.ts
+     - backend/src/index.ts
+  4. Add telemetry persistence schema + migration:
+     - backend/prisma/schema.prisma
+     - backend/prisma/migrations/<generated>/migration.sql
+  5. Build frontend Nexus UI and selector + waiting indicator extraction:
+     - frontend/src/components/nexus-chat/nexus-chat-comp.tsx
+     - frontend/src/components/nexus-welcome/nexus-welcome-comp.tsx
+     - frontend/src/components/nexus-provider-selector/nexus-provider-selector-comp.tsx
+     - frontend/src/components/nexus-waiting-indicator/nexus-waiting-indicator-comp.tsx
+     - frontend/src/lib/nexus-chat/sse-client.ts
+     - frontend/src/lib/nexus-chat/provider-selector.storage.ts
+     - frontend/src/lib/nexus-chat/types.ts
+  6. Integrate in existing shell/window and apply design-system styling:
+     - frontend/src/components/system-shell/system-shell-comp.tsx
+     - frontend/src/components/window-frame/window-frame-comp.tsx
+     - frontend/app/globals.css
+     - frontend/app/page.tsx
+  7. Add/adjust test coverage for critical behavior:
+     - frontend/src/components/nexus-chat/nexus-chat-comp.test.tsx
+     - frontend/src/components/nexus-provider-selector/nexus-provider-selector-comp.test.tsx
+  8. Add deployment and operations instructions:
+     - docs/deployment/cloudflare.instructions.md
+     - backend/.env.example
+     - frontend/.env.example
+     - package.json
+
+OPEN QUESTIONS:
+  - Q: What if stream generation fails halfway?
+    Decision: Keep partial content, auto-retry continuation once, then clear partial on second failure and show deterministic retry error.
+  - Q: What if selected provider is unavailable or key is invalid?
+    Decision: Auto-fallback to alternate configured provider and show subtle provider-switch notice in transcript/system row.
+  - Q: What if user attempts automated abuse?
+    Decision: Trigger adaptive Turnstile on any suspicious condition (burst OR repeated prompt OR bot user-agent), enforce hard denial on failed challenge.
+  - Q: What if the requested resource does not exist?
+    Decision: Return 404 for explicit resource routes; for chat stream session identifiers return structured INVALID_SESSION error and no provider call.
+  - Q: What if a user tries to act on someone else's data?
+    Decision: Not applicable for v1 because no user account data model exists and auth is disabled.
+  - Q: What happens to child records on delete?
+    Decision: No hard delete. Telemetry retention uses soft-delete semantics if deletion endpoints are added in future; v1 has no delete endpoint.
+  - Q: How is deployment migration risk controlled with single cutover?
+    Decision: Require pre-cutover health checks, migration dry run in staging env, and documented rollback sequence for DNS/env reversion.
+
+COMPLETION CRITERIA:
+  - Public user can open Nexus and receive SSE streamed responses end-to-end.
+  - Bottom selector supports GPT and Claude provider selection, defaulting to GPT first load.
+  - Claude default model is Haiku with optional Sonnet selection path.
+  - Automatic provider fallback occurs on provider failure with subtle UI notice.
+  - Nexus waiting indicator uses extracted reusable SVG component matching canonical design waveform.
+  - Welcome/orbital state is implemented and transitions to active chat on first prompt.
+  - Rate limits enforce 10 requests/min and 100 requests/hour with server-side counters.
+  - Adaptive Turnstile challenge is enforced on suspicious OR triggers.
+  - Chat remains ephemeral (no transcript persistence); only minimal security telemetry is stored.
+  - Railway Postgres and Railway Redis configuration path is fully documented and wired.
+  - Node runtime pin is added for deterministic Railway runtime behavior.
+  - All new package vulnerabilities audited; no unresolved HIGH/CRITICAL findings.

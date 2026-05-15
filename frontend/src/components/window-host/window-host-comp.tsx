@@ -94,6 +94,8 @@ export function WindowHostComp({
             key={window_state.window_id}
             window_id={window_state.window_id}
             title={window_state.title}
+            window_title_html={definition.window_title_html}
+            window_logo_src={definition.window_logo_src}
             accent_color={definition.accent_color}
             is_active={is_active}
             is_open={window_state.is_open}
@@ -105,10 +107,6 @@ export function WindowHostComp({
             position={window_state.position}
             size={window_state.size}
             min_size={window_state.min_size}
-            can_show_search={window_state.can_show_search}
-            is_search_visible={window_state.is_search_visible}
-            search_query={window_state.search_query}
-            search_placeholder={window_state.search_placeholder}
             desktop_bounds={desktop_bounds}
             on_focus={actions.focusWindow}
             on_close={actions.closeWindow}
@@ -116,7 +114,6 @@ export function WindowHostComp({
             on_maximize_toggle={actions.toggleMaximizeWindow}
             on_move={actions.moveWindow}
             on_resize={actions.resizeWindow}
-            on_search_change={actions.setWindowSearchQuery}
           >
             {definition.render_content()}
           </WindowFrameComp>

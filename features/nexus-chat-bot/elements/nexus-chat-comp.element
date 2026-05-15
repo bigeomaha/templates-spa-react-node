@@ -1,0 +1,106 @@
+# Element: NexusChatComp
+Feature: nexus-chat-bot
+File: frontend/src/components/nexus-chat/nexus-chat-comp.tsx
+
+## Reference images (if any)
+mockup: features/nexus-chat.html
+Notes: Must preserve canonical Nexus layout hierarchy and color semantics from implementation guide.
+
+## ASCII Layout
+┌──────────────────────────────────────────────────────────────┐
+│ Titlebar (logo + wordmark)                                  │
+├──────────────────────────────────────────────────────────────┤
+│ Metabar (career stats)                                       │
+├──────────────────────────────────────────────────────────────┤
+│ Transcript area                                               │
+│  [timestamp][YOU|NEXUS speaker][message][citations]         │
+│  [turn divider]                                              │
+│  [waiting indicator row when streaming]                      │
+├──────────────────────────────────────────────────────────────┤
+│ Input zone: prompt + provider selector + send               │
+├──────────────────────────────────────────────────────────────┤
+│ Footer status row (streaming/provider/mode)                 │
+└──────────────────────────────────────────────────────────────┘
+
+## Props contract
+interface INexusChatCompProps {
+  turns: Array<{
+    turn_id: string;
+    role: 'user' | 'nexus' | 'system';
+    content: string;
+    timestamp: string;
+    citations?: string[];
+  }>;
+  selected_provider: 'gpt' | 'claude';
+  selected_model: string;
+  is_streaming: boolean;
+  has_error: boolean;
+  error_message?: string;
+  fallback_notice?: string;
+  on_submit_prompt: (prompt: string) => void;
+  on_change_provider: (provider: 'gpt' | 'claude', model: string) => void;
+  on_retry: () => void;
+}
+
+## Element states
+#Root container
+default:   token-bg-surface-window token-border-nexus token-radius-xl
+hover:     token-shadow-lg
+disabled:  token-opacity-muted token-pointer-none - when: request lock state true
+loading:   token-state-loading - when: initial mount
+visible:   always
+
+#Transcript
+default:   token-bg-surface-transcript token-scrollbar-subtle
+hover:     token-state-none
+disabled:  token-state-none
+loading:   token-state-none
+visible:   always
+
+#Error row
+default:   token-text-danger token-bg-danger-subtle
+hover:     token-state-none
+disabled:  token-state-none
+loading:   token-state-none
+visible:   when: has_error true
+
+#Fallback notice
+default:   token-text-info token-bg-info-subtle
+hover:     token-state-none
+disabled:  token-state-none
+loading:   token-state-none
+visible:   when: fallback_notice exists
+
+## User interaction flows
+1. User submits prompt -> append user turn -> open SSE stream -> render delta chunks.
+2. Provider fails -> auto-switch -> render subtle system notice -> continue stream.
+3. Stream fails once after partial -> keep partial and retry continuation once.
+4. Retry fails second time -> clear partial, surface retry action.
+5. User clicks retry -> resubmits last prompt with selected provider state.
+
+## Accessibility
+- Transcript region: role="log", aria-live="polite"
+- Error row: role="alert"
+- Send button and retry action keyboard reachable
+- Focus remains in input unless explicit retry focus requested
+
+## Responsive
+### mobile (<768px)
+┌──────────────────────────────┐
+│ not rendered (lockout mode)  │
+└──────────────────────────────┘
+
+### tablet (768px+)
+┌──────────────────────────────┐
+│ compact transcript + controls│
+└──────────────────────────────┘
+
+### desktop (1024px+)
+┌──────────────────────────────┐
+│ full canonical nexus layout  │
+└──────────────────────────────┘
+
+## Animation
+- Turn enter: fade-up 160ms
+- Stream delta: no animation beyond text flow
+- Fallback notice: fade-in 140ms

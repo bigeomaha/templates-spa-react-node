@@ -1,0 +1,31 @@
+---
+status: passed
+---
+
+[Security Review] @security-reviewer
+status: passed
+
+security_approved             = passed
+auth_levels_match_apis        = passed
+input_validation_complete     = passed
+sensitive_fields_documented   = passed
+attack_surface_documented     = passed
+secrets_in_env_example        = passed
+package_vulnerabilities_clear = warning
+
+[Data Review] @data-reviewer
+status: passed
+
+data_scope_matches_plan       = passed
+db_flags_consistent           = passed
+migration_requirements_clear  = passed
+soft_delete_impact_reviewed   = passed
+
+[Architecture Review] @architecture-reviewer
+status: passed
+
+required_plan_sections_exist  = passed
+execution_order_defined       = passed
+scope_file_complete_semantics = passed
+cross_file_flags_consistent   = passed
+ui_only_scope_preserved       = not_applicable

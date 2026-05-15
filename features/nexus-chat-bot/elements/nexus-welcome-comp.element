@@ -1,0 +1,74 @@
+# Element: NexusWelcomeComp
+Feature: nexus-chat-bot
+File: frontend/src/components/nexus-welcome/nexus-welcome-comp.tsx
+
+## Reference images (if any)
+mockup: features/nexus-chat-implementation-guide.md (welcome/orbital references)
+Notes: Welcome must transition into active chat on first successful prompt submit.
+
+## ASCII Layout
+┌──────────────────────────────────────────────────────────────┐
+│ Orbital visual center                                        │
+│   [ring 1] [ring 2] [nexus core]                             │
+│ Intro headline and short helper text                         │
+│ Suggested prompts chips (optional v1 minimal set)            │
+│ CTA: start conversation                                      │
+└──────────────────────────────────────────────────────────────┘
+
+## Props contract
+interface INexusWelcomeCompProps {
+  on_start_chat: (prefill_prompt?: string) => void;
+  is_transitioning: boolean;
+}
+
+## Element states
+#Welcome root
+default:   token-bg-surface-window token-radius-xl
+hover:     token-state-none
+disabled:  token-opacity-muted - when: is_transitioning
+loading:   token-state-none
+visible:   when: chat has no turns
+
+#Orbital visual
+default:   token-accent-purple token-accent-teal
+hover:     token-state-none
+disabled:  token-opacity-muted
+loading:   token-state-pulse
+visible:   always
+
+#CTA
+default:   token-button-primary
+hover:     token-button-primary-hover
+disabled:  token-button-disabled - when: is_transitioning
+loading:   token-button-loading
+visible:   always
+
+## User interaction flows
+1. User loads page -> welcome visible.
+2. User selects suggestion or presses CTA -> emits on_start_chat.
+3. Parent view switches to NexusChatComp and focuses prompt input.
+
+## Accessibility
+- Heading hierarchy preserved.
+- CTA keyboard accessible.
+- Orbital decorative layers marked aria-hidden where non-informational.
+
+## Responsive
+### mobile (<768px)
+┌──────────────────────────────┐
+│ not rendered (lockout mode)  │
+└──────────────────────────────┘
+
+### tablet (768px+)
+┌──────────────────────────────┐
+│ reduced orbital scale        │
+└──────────────────────────────┘
+
+### desktop (1024px+)
+┌──────────────────────────────┐
+│ full welcome composition     │
+└──────────────────────────────┘
+
+## Animation
+- Orbital rings rotate slowly (linear 8-12s loops)
+- Welcome to chat transition crossfade 220ms

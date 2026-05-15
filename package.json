@@ -2,6 +2,9 @@
   "name": "react-node-spa",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "20.x"
+  },
   "description": "React SPA + Node API template with AI-assisted development pipeline",
   "scripts": {
     "dev": "docker compose up",

@@ -1,0 +1,140 @@
+FLAGS:
+  API_CHANGES=TRUE
+  EXTERNAL_APIS=TRUE
+  APPROVED=FALSE
+
+INTERNAL ENDPOINTS:
+
+### [POST] /api/public/chat/stream
+Auth level: public
+Body: {
+  prompt: string,
+  provider: 'gpt' | 'claude',
+  model?: string,
+  conversation_id?: string,
+  client_session_id?: string,
+  turnstile_token?: string
+}
+Params: none
+Query: none
+Schema: ChatStreamRequestSchema
+Response 200: text/event-stream with events { type, data }
+Response 400: { success: false, error: { code: 'VALIDATION_ERROR', message: string } }
+Response 401: { success: false, error: { code: 'CAPTCHA_REQUIRED_OR_FAILED', message: string } }
+Response 404: { success: false, error: { code: 'INVALID_SESSION', message: string } }
+Response 408: { success: false, error: { code: 'STREAM_TIMEOUT', message: string } }
+Response 429: { success: false, error: { code: 'RATE_LIMITED', message: string, retry_after_seconds: number } }
+Response 500: { success: false, error: { code: 'INTERNAL_ERROR', message: string } }
+Response 502: { success: false, error: { code: 'PROVIDER_ERROR', message: string, provider: string } }
+Rate limited: YES - 10 req/min and 100 req/hour per IP with supplemental session fingerprint checks
+
+Streaming event contract:
+- event: start        data: { provider_used: string, model_used: string }
+- event: delta        data: { text: string }
+- event: notice       data: { code: 'PROVIDER_FALLBACK', message: string }
+- event: error        data: { code: string, message: string, retryable: boolean }
+- event: done         data: { completed: true }
+
+### [POST] /api/public/chat/challenge/verify
+Auth level: public
+Body: {
+  turnstile_token: string,
+  client_session_id?: string
+}
+Params: none
+Query: none
+Schema: TurnstileVerifySchema
+Response 200: { success: true, data: { verified: true, challenge_ttl_seconds: number } }
+Response 400: { success: false, error: { code: 'VALIDATION_ERROR', message: string } }
+Response 401: { success: false, error: { code: 'CHALLENGE_INVALID', message: string } }
+Response 429: { success: false, error: { code: 'RATE_LIMITED', message: string } }
+Response 500: { success: false, error: { code: 'INTERNAL_ERROR', message: string } }
+Rate limited: YES - 20 req/10min per IP
+
+### [GET] /api/public/chat/health
+Auth level: public
+Body: none
+Params: none
+Query: none
+Schema: none
+Response 200: {
+  success: true,
+  data: {
+    api: 'ok',
+    redis: 'ok' | 'degraded',
+    providers: {
+      openai: 'configured' | 'missing_key',
+      anthropic: 'configured' | 'missing_key'
+    },
+    node_version: string
+  }
+}
+Response 500: { success: false, error: { code: 'HEALTH_CHECK_FAILED', message: string } }
+Rate limited: NO - health endpoint is low-cost and needed for deployment checks
+
+EXTERNAL APIS:
+
+Service + docs URL:
+- OpenAI API (https://platform.openai.com/docs/api-reference)
+Auth:
+- OPENAI_API_KEY (must exist in .env.example)
+Endpoint:
+- POST /v1/responses (or current streaming-capable endpoint used by SDK)
+Request/response shapes (used fields):
+- request: model, input, temperature, stream
+- response stream fields: output_text deltas, completion status, usage summary
+Rate limits:
+- Provider-tier dependent; enforce upstream retry with capped exponential backoff
+Cost:
+- per-token pricing, expected low traffic with gpt-4.1-mini default
+Error handling:
+- 400 invalid request -> map VALIDATION_ERROR
+- 401 key invalid -> trigger fallback provider path
+- 429 upstream throttle -> map PROVIDER_RATE_LIMIT and retry once if budget permits
+- 5xx -> map PROVIDER_ERROR and fallback
+Circuit breaker:
+- open after 5 failures in 60s, half-open after 30s
+- client message: "Provider temporarily unavailable, switched provider."
+
+Service + docs URL:
+- Anthropic API (https://docs.anthropic.com)
+Auth:
+- ANTHROPIC_API_KEY (must exist in .env.example)
+Endpoint:
+- POST /v1/messages (stream mode)
+Request/response shapes (used fields):
+- request: model, system, messages, max_tokens, stream
+- stream fields: content_block_delta text, stop_reason
+Rate limits:
+- Provider-tier dependent; apply same capped backoff policy
+Cost:
+- haiku default for low-cost baseline, optional sonnet override
+Error handling:
+- 400/422 invalid -> VALIDATION_ERROR
+- 401/403 auth issue -> fallback provider
+- 429 -> PROVIDER_RATE_LIMIT
+- 5xx -> PROVIDER_ERROR
+Circuit breaker:
+- open after 5 failures in 60s, half-open after 30s
+- client message: "Provider temporarily unavailable, switched provider."
+
+Service + docs URL:
+- Cloudflare Turnstile Siteverify (https://developers.cloudflare.com/turnstile)
+Auth:
+- TURNSTILE_SECRET_KEY (must exist in .env.example)
+Endpoint:
+- POST /turnstile/v0/siteverify
+Request/response shapes (used fields):
+- request: secret, response, remoteip(optional)
+- response: success, error-codes, challenge_ts, hostname
+Rate limits:
+- low request volume expected; local endpoint rate-limited to avoid abuse
+Cost:
+- free/low-cost depending on plan tier
+Error handling:
+- verification fail -> CHALLENGE_INVALID
+- timeout/network -> CHALLENGE_UNAVAILABLE (retryable)
+- malformed token -> VALIDATION_ERROR
+Circuit breaker:
+- open after 10 consecutive verification transport failures
+- client message: "Verification temporarily unavailable, please retry shortly."

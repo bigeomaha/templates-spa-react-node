@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Brain, FileText, FolderKanban, Globe, Search } from "lucide-react";
+import { useWindowRegistry } from "../../lib/window-registry/window-registry-provider";
 
 const PAGE_BAR_ICON_SIZE = 17;
 
@@ -26,6 +27,8 @@ const DEFAULT_TIMEZONE_OPTIONS: readonly string[] = [
 ];
 
 export function PageBarComp(): JSX.Element {
+  const { actions } = useWindowRegistry();
+
   const local_timezone = useMemo((): string => {
     try {
       const resolved_timezone =
@@ -116,6 +119,10 @@ export function PageBarComp(): JSX.Element {
     setIsTimezoneOpen(
       (previous_is_open: boolean): boolean => !previous_is_open,
     );
+  };
+
+  const onNexusClick = (): void => {
+    actions.openWindowByAppKey("ask-eric");
   };
 
   return (
@@ -215,6 +222,7 @@ export function PageBarComp(): JSX.Element {
           type="button"
           className="mb-eric"
           aria-label="Open Nexus assistant"
+          onClick={onNexusClick}
         >
           <span className="mb-eric-txt">NEXUS</span>
           <img

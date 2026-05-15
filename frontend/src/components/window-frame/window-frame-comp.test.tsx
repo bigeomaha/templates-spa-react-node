@@ -25,11 +25,11 @@ describe("[WindowFrameComp]", () => {
     [string, { width: number; height: number }, { x: number; y: number }?],
     void
   >();
-  const on_search_change = vi.fn<[string, string], void>();
 
   const base_props = {
     window_id: "about-eric-window",
     title: "About Eric",
+    window_title_html: '<span class="window-title-primary">About Eric</span>',
     is_active: true,
     is_open: true,
     is_minimized: false,
@@ -38,10 +38,6 @@ describe("[WindowFrameComp]", () => {
     position: { x: 20, y: 20 },
     size: { width: 560, height: 480 },
     min_size: { width: 380, height: 320 },
-    can_show_search: true,
-    is_search_visible: true,
-    search_query: "",
-    search_placeholder: "Search",
     desktop_bounds: { width: 1200, height: 800 },
     on_focus,
     on_close,
@@ -49,7 +45,6 @@ describe("[WindowFrameComp]", () => {
     on_maximize_toggle,
     on_move,
     on_resize,
-    on_search_change,
   };
 
   describe("happy path", () => {

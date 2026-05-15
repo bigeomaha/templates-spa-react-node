@@ -7,11 +7,12 @@ import type {
   IWindowPosition,
   IWindowSize,
 } from "../../lib/window-registry/window-registry.types";
-import { WindowSearchRowComp } from "../window-search-row/window-search-row-comp";
 
 interface IWindowFrameCompProps {
   window_id: string;
   title: string;
+  window_title_html: string;
+  window_logo_src?: string;
   accent_color?: string;
   is_active: boolean;
   is_open: boolean;
@@ -21,10 +22,6 @@ interface IWindowFrameCompProps {
   position: IWindowPosition;
   size: IWindowSize;
   min_size: IWindowSize;
-  can_show_search: boolean;
-  is_search_visible: boolean;
-  search_query: string;
-  search_placeholder: string;
   desktop_bounds: IWindowBounds;
   on_focus: (window_id: string) => void;
   on_close: (window_id: string) => void;
@@ -36,7 +33,6 @@ interface IWindowFrameCompProps {
     next_size: IWindowSize,
     next_position?: IWindowPosition,
   ) => void;
-  on_search_change: (window_id: string, next_query: string) => void;
   children: React.ReactNode;
 }
 
@@ -57,6 +53,8 @@ const clampValue = (value: number, min: number, max: number): number => {
 export function WindowFrameComp({
   window_id,
   title,
+  window_title_html,
+  window_logo_src,
   accent_color,
   is_active,
   is_open,
@@ -66,10 +64,6 @@ export function WindowFrameComp({
   position,
   size,
   min_size,
-  can_show_search,
-  is_search_visible,
-  search_query,
-  search_placeholder,
   desktop_bounds,
   on_focus,
   on_close,
@@ -77,7 +71,6 @@ export function WindowFrameComp({
   on_maximize_toggle,
   on_move,
   on_resize,
-  on_search_change,
   children,
 }: IWindowFrameCompProps): JSX.Element | null {
   const frame_ref = React.useRef<HTMLDivElement | null>(null);
@@ -295,10 +288,6 @@ export function WindowFrameComp({
     "--window-accent-color": accent_color ?? "rgba(120, 180, 255, 0.95)",
     "--window-accent-secondary": "rgba(46, 226, 207, 0.92)",
   };
-
-  const title_parts = title.split("/").map((part) => part.trim());
-  const has_split_title = title_parts.length >= 2;
-
   return (
     <article
       ref={frame_ref}
@@ -321,27 +310,27 @@ export function WindowFrameComp({
         }
         onPointerDown={onHeaderPointerDown}
       >
+        <div className="window-header-left">
+          {window_logo_src ? (
+            <img
+              className="window-header-logo"
+              src={window_logo_src}
+              alt=""
+              aria-hidden="true"
+            />
+          ) : (
+            <span className="window-header-logo-spacer" aria-hidden="true" />
+          )}
+        </div>
+
         <div className="window-title-wrap">
           <span
-            className="window-title"
+            className="window-title window-title-html"
             role="heading"
             aria-level={2}
             aria-label={title}
-          >
-            {has_split_title ? (
-              <>
-                <span className="window-title-primary">{title_parts[0]}</span>
-                <span className="window-title-divider" aria-hidden="true">
-                  /
-                </span>
-                <span className="window-title-secondary">
-                  {title_parts.slice(1).join(" / ")}
-                </span>
-              </>
-            ) : (
-              title
-            )}
-          </span>
+            dangerouslySetInnerHTML={{ __html: window_title_html }}
+          />
         </div>
         <div className="window-controls">
           <button
@@ -374,15 +363,6 @@ export function WindowFrameComp({
           </button>
         </div>
       </header>
-
-      <WindowSearchRowComp
-        is_visible={can_show_search && is_search_visible}
-        value={search_query}
-        placeholder={search_placeholder}
-        on_change={(next_query): void =>
-          on_search_change(window_id, next_query)
-        }
-      />
 
       <div className="window-content">{children}</div>
 

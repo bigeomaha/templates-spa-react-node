@@ -1,6 +1,9 @@
 {
   "name": "backend",
   "private": true,
+  "engines": {
+    "node": "20.x"
+  },
   "scripts": {
     "predev": "node ../scripts/ensure-in-docker.js",
     "dev": "PORT=4001 ts-node-dev --respawn --transpile-only src/index.ts",

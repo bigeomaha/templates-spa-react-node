@@ -9,3 +9,27 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model ChatSecurityEvent {
+  chatsecurityevent_id String   @id @default(uuid())
+  created_at           DateTime @default(now()) @db.Timestamptz
+  updated_at           DateTime @updatedAt @db.Timestamptz
+  deleted_at           DateTime? @db.Timestamptz
+  event_type           String
+  ip_hash              String
+  session_fingerprint  String?
+  provider_requested   String?
+  provider_used        String?
+  model_requested      String?
+  model_used           String?
+  request_id           String
+  status_code          Int
+  metadata_json        Json?
+
+  @@index([deleted_at], name: "idx_chatsecurityevents_deleted_at")
+  @@index([created_at], name: "idx_chatsecurityevents_created_at")
+  @@index([ip_hash, created_at], name: "idx_chatsecurityevents_iphash_createdat")
+  @@index([event_type, created_at], name: "idx_chatsecurityevents_eventtype_createdat")
+  @@index([request_id], name: "idx_chatsecurityevents_requestid")
+  @@map("chatsecurityevents")
+}

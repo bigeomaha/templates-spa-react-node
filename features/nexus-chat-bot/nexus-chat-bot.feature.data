@@ -1,0 +1,98 @@
+FLAGS:
+  DB_CHANGES=TRUE
+  APPROVED=FALSE
+  HAS_MIGRATION=TRUE
+
+SCHEMA CHANGES:
+  New model: ChatSecurityEvent mapped to table chatsecurityevents
+  Purpose: Persist minimal non-content telemetry for rate-limit, challenge, and provider-fallback auditing.
+
+  Fields:
+  - chatsecurityevent_id (uuid, pk)
+  - created_at (timestamp, default now)
+  - updated_at (timestamp, auto-update)
+  - deleted_at (timestamp nullable)
+  - event_type (enum-like string: RATE_LIMIT_HIT | CAPTCHA_REQUIRED | CAPTCHA_FAILED | CAPTCHA_PASSED | PROVIDER_FALLBACK | STREAM_RETRY)
+  - ip_hash (string)
+  - session_fingerprint (string nullable)
+  - provider_requested (string nullable)
+  - provider_used (string nullable)
+  - model_requested (string nullable)
+  - model_used (string nullable)
+  - request_id (string)
+  - status_code (int)
+  - metadata_json (jsonb nullable, sanitized)
+
+RELATIONS:
+  - No foreign-key relations introduced in v1.
+  - Model is append-only telemetry and not user-owned.
+  - Future relation candidates (not in scope): user/session models.
+
+MIGRATION PLAN:
+  Migration name:
+  - add_chat_security_event
+
+  Commands:
+  - npm run prisma:generate --prefix backend
+  - npx prisma migrate dev --name add_chat_security_event --schema backend/prisma/schema.prisma
+
+  Ordered operations:
+  1. Add ChatSecurityEvent model mapped to chatsecurityevents table with required timestamps and soft-delete field.
+  2. Add indexes:
+     - idx_chat_security_event_created_at
+     - idx_chat_security_event_ip_hash_created_at
+     - idx_chat_security_event_event_type_created_at
+     - idx_chat_security_event_request_id
+  3. Regenerate Prisma client.
+  4. Validate read/write paths from chat telemetry service.
+
+ROLLBACK PLAN:
+  1. Disable writes by feature flag CHAT_TELEMETRY_ENABLED=0.
+  2. Deploy code without references to new model.
+  3. Apply migration rollback with forward-only corrective migration:
+     - create migration drop_chat_security_event_table that archives then drops table.
+  4. Verify API health and no runtime Prisma errors.
+  5. Re-enable chat traffic after health checks.
+
+QUERY PATTERNS:
+  - Rate abuse diagnostics:
+    filter: deleted_at=null, ip_hash=hash, created_at>=window_start
+    order: created_at desc
+    select: event_type, status_code, provider_used, created_at
+    pagination: limit 100
+
+  - Fallback incident review:
+    filter: deleted_at=null, event_type='PROVIDER_FALLBACK', created_at>=window_start
+    order: created_at desc
+    select: request_id, provider_requested, provider_used, model_requested, model_used, created_at
+    pagination: limit 200
+
+  - Captcha effectiveness:
+    filter: deleted_at=null, event_type in [CAPTCHA_REQUIRED,CAPTCHA_FAILED,CAPTCHA_PASSED]
+    order: created_at desc
+    select: event_type, ip_hash, created_at
+    pagination: limit 500
+
+INDEX REQUIREMENTS:
+  - created_at indexed for recency queries.
+  - (ip_hash, created_at) composite index for window checks.
+  - (event_type, created_at) composite index for reporting.
+  - request_id unique or indexed for incident tracing.
+
+SEED DATA:
+  - No seed data required for production logic.
+  - Optional test fixtures for integration tests only:
+    - synthetic RATE_LIMIT_HIT rows
+    - synthetic PROVIDER_FALLBACK rows
+
+COST AND PERFORMANCE + CONTRACT IMPACT:
+  Cost/performance:
+  - Append-only small-row telemetry table expected low storage growth at portfolio traffic levels.
+  - Redis remains primary online counter store; Postgres telemetry is non-blocking append.
+  - Add retention policy proposal in follow-up feature (for example 30-90 day window).
+
+  Contract impact:
+  - New backend service contract: chat telemetry write helper.
+  - Existing API contracts remain backward compatible because chat endpoints are newly introduced.
+  - No breaking signature changes to existing public endpoints.
+  - If any signature changes are introduced during implementation, explicit approval is required and full test suite must pass.

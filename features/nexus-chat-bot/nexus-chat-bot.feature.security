@@ -1,0 +1,88 @@
+FLAGS:
+  APPROVED=FALSE
+  HAS_SENSITIVE_DATA=TRUE
+
+AUTHENTICATION:
+  - [POST] /api/public/chat/stream
+    Auth level: public
+    Rationale: project auth is disabled; endpoint protected by rate limits + adaptive captcha.
+  - [POST] /api/public/chat/challenge/verify
+    Auth level: public
+    Rationale: challenge verification endpoint for Turnstile token checks.
+  - [GET] /api/public/chat/health
+    Auth level: public
+    Rationale: operational health probe only; no sensitive output.
+
+AUTHORIZATION:
+  - Ownership checks: Not user-account scoped in v1.
+  - Role restrictions: None in v1 because auth is disabled at project level.
+  - Self-operation rules:
+    - Self-delete/self-update not applicable.
+    - Cross-user data access not applicable because no user data resource exists.
+  - Abuse authorization gate:
+    - Request denied when rate threshold exceeded.
+    - Request denied when Turnstile verification required and invalid/expired.
+
+INPUT VALIDATION:
+  - Stream request body -> ChatStreamRequestSchema (provider, model, prompt, conversation metadata, captcha token optional).
+  - Provider selection -> ProviderSelectionSchema (gpt|claude, model allowlist).
+  - Challenge verify body -> TurnstileVerifySchema.
+  - Health query -> none.
+  - Header normalization -> ChatRequestContextSchema (ip hash inputs, user-agent, request id).
+  - All schemas implemented in backend/src/schemas/chat.schema.ts and validated before service invocation.
+
+DATA EXPOSURE:
+  Sensitive data in processing path:
+  - user prompt text (transient)
+  - provider error payloads
+  - ip address (stored as hash only)
+  - captcha tokens (never persisted)
+
+  Exposure controls:
+  - Never return provider API keys, raw upstream headers, or raw provider stack traces.
+  - Never persist raw prompt/response in v1 telemetry tables.
+  - Return sanitized error shape only: code, message, retryable, provider.
+  - Exclude sensitive fields in all readbacks via explicit select blocks.
+
+ATTACK SURFACE:
+  - New public streaming endpoint accepting user-generated text.
+  - New challenge verification endpoint.
+  - External service calls to AI providers and Turnstile.
+  - Potential abuse vectors: prompt flooding, token exhaustion, scripted traffic, replay attempts.
+
+  Mitigations:
+  - Redis-backed per-IP and per-session limit buckets.
+  - Suspicion detector with OR rules:
+    - burst traffic OR repeated identical prompts OR bot user-agent signature.
+  - Adaptive Turnstile enforced before provider invocation for flagged requests.
+  - Circuit breaker for provider failures.
+  - Strict request body size caps and timeout budgets.
+
+SECRETS:
+  Required env vars (must be added to .env.example, values omitted):
+  - OPENAI_API_KEY
+  - ANTHROPIC_API_KEY
+  - TURNSTILE_SECRET_KEY
+  - TURNSTILE_SITE_KEY
+  - REDIS_URL
+  - DATABASE_URL
+  - NODE_VERSION (runtime pin)
+  - CHAT_RATE_MINUTE_LIMIT
+  - CHAT_RATE_HOUR_LIMIT
+  - CHAT_SUSPICION_BURST_THRESHOLD
+
+  Secret handling rules:
+  - No credentials in feature files, code, tests, or logs.
+  - Any previously shared tokens/URLs must be rotated before production use.
+
+PACKAGE AND SDK VULNERABILITIES:
+  New package set in scope:
+  - openai
+  - @anthropic-ai/sdk
+  - ioredis
+
+  Audit requirements:
+  - npm audit --prefix backend
+  - npm audit --prefix frontend
+  - Document warnings in feature review.
+  - Any HIGH/CRITICAL finding blocks implementation approval until resolved or explicitly waived with owner sign-off.

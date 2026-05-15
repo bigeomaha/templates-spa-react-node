@@ -1,0 +1,78 @@
+# Element: NexusProviderSelectorComp
+Feature: nexus-chat-bot
+File: frontend/src/components/nexus-provider-selector/nexus-provider-selector-comp.tsx
+
+## Reference images (if any)
+mockup: features/nexus-chat.html (bottom input row region)
+Notes: Selector must appear in bottom row and align with system styling.
+
+## ASCII Layout
+┌───────────────────────────────────────────┐
+│ Provider [GPT v]  Model [4.1-mini v]      │
+│ or                                         │
+│ Provider [Claude v] Model [Haiku v]        │
+└───────────────────────────────────────────┘
+
+## Props contract
+interface INexusProviderSelectorCompProps {
+  provider: 'gpt' | 'claude';
+  model: string;
+  options: {
+    gpt: string[];
+    claude: string[];
+  };
+  is_disabled: boolean;
+  on_change: (provider: 'gpt' | 'claude', model: string) => void;
+}
+
+## Element states
+#Selector root
+default:   token-bg-input-chrome token-border-input
+hover:     token-border-input-hover
+disabled:  token-opacity-muted token-pointer-none - when: is_disabled
+loading:   token-state-none
+visible:   always
+
+#Provider control
+default:   token-text-primary
+hover:     token-text-highlight
+disabled:  token-text-muted - when: is_disabled
+loading:   token-state-none
+visible:   always
+
+#Model control
+default:   token-text-secondary
+hover:     token-text-highlight
+disabled:  token-text-muted - when: is_disabled
+loading:   token-state-none
+visible:   always
+
+## User interaction flows
+1. First load defaults to provider gpt and model gpt-4.1-mini.
+2. User switches provider to claude -> default model becomes haiku.
+3. User optionally selects sonnet for claude.
+4. Selection persisted in localStorage for later visits.
+
+## Accessibility
+- Each select has aria-label.
+- Keyboard navigation must support tab and arrow key behavior.
+- Disabled state announced correctly.
+
+## Responsive
+### mobile (<768px)
+┌──────────────────────────────┐
+│ hidden with lockout mode     │
+└──────────────────────────────┘
+
+### tablet (768px+)
+┌──────────────────────────────┐
+│ compact horizontal controls  │
+└──────────────────────────────┘
+
+### desktop (1024px+)
+┌──────────────────────────────┐
+│ full selector row            │
+└──────────────────────────────┘
+
+## Animation
+- Dropdown open/close uses default system timing; no custom heavy motion.

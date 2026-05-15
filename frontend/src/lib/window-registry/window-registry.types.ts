@@ -19,6 +19,8 @@ export interface IWindowDefinition {
   window_id: string;
   app_key: string;
   title: string;
+  window_title_html: string;
+  window_logo_src?: string;
   accent_color?: string;
   can_show_search: boolean;
   is_search_visible_by_default: boolean;

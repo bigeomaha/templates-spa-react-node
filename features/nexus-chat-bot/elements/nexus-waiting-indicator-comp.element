@@ -1,0 +1,79 @@
+# Element: NexusWaitingIndicatorComp
+Feature: nexus-chat-bot
+File: frontend/src/components/nexus-waiting-indicator/nexus-waiting-indicator-comp.tsx
+
+## Reference images (if any)
+mockup: features/nexus-chat.html
+Notes: Extract exact waveform and coordinate points from canonical HTML SVG, preserving brand coherence.
+
+## ASCII Layout
+┌──────────────────────────────────────────┐
+│ [grid] [teal ghost wave] [purple wave]   │
+│ [scan cursor] [peak dot]  processing      │
+└──────────────────────────────────────────┘
+
+## Props contract
+interface INexusWaitingIndicatorCompProps {
+  label?: string;
+  is_visible: boolean;
+}
+
+## Element states
+#Wrapper
+default:   token-layout-inline token-text-muted
+hover:     token-state-none
+disabled:  token-opacity-muted
+loading:   token-state-none
+visible:   when: is_visible true
+
+#Main wave
+default:   token-stroke-nexus-purple
+hover:     token-state-none
+disabled:  token-opacity-muted
+loading:   token-animate-osc-draw
+visible:   when: is_visible true
+
+#Ghost wave
+default:   token-stroke-nexus-teal token-opacity-50
+hover:     token-state-none
+disabled:  token-opacity-muted
+loading:   token-animate-osc-draw-delayed
+visible:   when: is_visible true
+
+#Cursor and peak
+default:   token-stroke-cursor token-fill-peak
+hover:     token-state-none
+disabled:  token-opacity-muted
+loading:   token-animate-cursor token-animate-peak
+visible:   when: is_visible true
+
+## User interaction flows
+1. Parent enters streaming state -> indicator becomes visible.
+2. Stream complete/error -> indicator hidden.
+3. Component reused in chat and any future waiting contexts.
+
+## Accessibility
+- Includes visually hidden status text: "Nexus is generating a response".
+- Decorative waveform elements set aria-hidden.
+
+## Responsive
+### mobile (<768px)
+┌──────────────────────────────┐
+│ hidden with lockout mode     │
+└──────────────────────────────┘
+
+### tablet (768px+)
+┌──────────────────────────────┐
+│ fixed 140x28 or scaled token │
+└──────────────────────────────┘
+
+### desktop (1024px+)
+┌──────────────────────────────┐
+│ canonical 140x28 waveform    │
+└──────────────────────────────┘
+
+## Animation
+- Main draw loop: 1.8s cubic-bezier(0.4,0,0.2,1)
+- Ghost draw delayed by 0.9s
+- Cursor scan synchronized to main loop
+- Peak pulse appears around waveform apex timing

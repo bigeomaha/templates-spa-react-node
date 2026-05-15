@@ -1,0 +1,116 @@
+FLAGS:
+  UI_CHANGES=TRUE
+  HAS_NEW_ELEMENTS=TRUE
+  HAS_MOCKUP=TRUE
+  APPROVED=FALSE
+
+Elements:
+  elements/nexus-chat-comp.element
+  elements/nexus-welcome-comp.element
+  elements/nexus-provider-selector-comp.element
+  elements/nexus-waiting-indicator-comp.element
+
+MOCKUP:
+  - features/nexus-chat.html
+  - features/nexus-chat-implementation-guide.md
+
+COMPONENTS:
+  New:
+  - NexusChatComp: active transcript, streaming orchestration, retry/error rendering, fallback notices.
+  - NexusWelcomeComp: welcome/orbital pre-chat state with transition to active chat.
+  - NexusProviderSelectorComp: bottom-row provider/model selector (GPT default, Claude optional models).
+  - NexusWaitingIndicatorComp: extracted reusable waiting SVG/animation matching Nexus oscilloscope waveform.
+
+  Modified:
+  - SystemShellComp: mounts Nexus panel and welcome/chat transition.
+  - WindowFrameComp: supports Nexus-specific content sizing and footer metadata row.
+  - app/page.tsx: initializes chat route/state entry.
+  - globals.css: adds Nexus visual system tokens and component class mappings.
+
+  Deleted:
+  - None.
+
+PAGES AND ROUTES:
+  - Route: /
+    Auth level: public
+    Layout: existing portfolio shell and window system
+    Components used: NexusWelcomeComp, NexusChatComp, NexusProviderSelectorComp, NexusWaitingIndicatorComp
+  - New route files: none required in v1 (embedded feature in existing route)
+
+STATE MANAGEMENT:
+  Server state via hook:
+  - useNexusStream hook (or equivalent) manages SSE lifecycle, provider fallback notices, and retry state.
+
+  Local state via useState/useReducer:
+  - active_view: welcome | chat
+  - selected_provider: gpt | claude
+  - selected_model
+  - transcript turns
+  - is_streaming, is_retrying, has_error
+  - pending_prompt
+
+  Client persistence:
+  - provider preference in localStorage.
+  - no transcript persistence.
+
+LOADING AND ERROR STATES:
+  - Loading:
+    - waiting indicator shown during active stream generation.
+    - selector disabled while request is inflight.
+  - Error:
+    - deterministic inline message in transcript zone with retry action.
+    - second stream failure after auto-retry clears partial text and surfaces retry guidance.
+  - Empty:
+    - welcome/orbital state shown before first message.
+  - Success:
+    - streamed Nexus response rendered token-by-token.
+
+FORMS:
+  - Input form exists for prompt submission only.
+  - Validation approach:
+    - React Hook Form with Zod resolver for prompt input.
+    - frontend precheck for min/max length and non-empty normalized prompt.
+    - backend authoritative Zod validation.
+  - Error handling:
+    - render inline status/message component in chat panel.
+    - never clear user input automatically on server-side error.
+
+NAVIGATION CHANGES:
+  - Bottom-row selector in Nexus input zone introduces provider/model chooser.
+  - Selector options:
+    - GPT: gpt-4.1-mini (default)
+    - Claude: haiku default, sonnet optional
+  - Fallback notice appears in transcript/system row when provider auto-switch occurs.
+
+ACCESSIBILITY:
+  - Input has aria-label and explicit submit button label.
+  - Provider selector supports keyboard navigation and aria-expanded semantics.
+  - Waiting indicator includes visually hidden status text for screen readers.
+  - Focus behavior:
+    - first load focus enters prompt input after welcome transition.
+    - on error, focus can move to retry action.
+
+RESPONSIVE BEHAVIOR:
+  mobile (<768px)
+  +--------------------------------------------------+
+  | existing lockout behavior remains                |
+  | nexus full chat disabled                         |
+  +--------------------------------------------------+
+
+  tablet (768px - 1023px)
+  +--------------------------------------------------+
+  | compact Nexus window                             |
+  | provider selector remains in bottom input row    |
+  | transcript and waiting indicator visible         |
+  +--------------------------------------------------+
+
+  desktop (1024px+)
+  +--------------------------------------------------+
+  | full Nexus design from guide                     |
+  | title/meta/transcript/input/footer all visible   |
+  | welcome -> chat transition enabled               |
+  +--------------------------------------------------+
+
+MOCKUP REFERENCE:
+  - Canonical visual rules from features/nexus-chat.html and companion implementation guide.
+  - Waiting waveform must use extracted SVG coordinates from canonical source, not approximation.
