@@ -8,8 +8,8 @@ export default function HomePage(): JSX.Element {
     >
       <h1 className="scp-title">personal-portfolio</h1>
       <p className="scp-copy">
-        Global shell is active. Future portfolio windows and widgets render in
-        this center content area.
+        Window system is active. Use the app tray to center an icon and press
+        Enter or click it to open, focus, resize, or move reusable windows.
       </p>
 
       <div className="scp-tech-row" aria-label="Current stack">

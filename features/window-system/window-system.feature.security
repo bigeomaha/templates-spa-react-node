@@ -1,0 +1,46 @@
+FLAGS:
+  APPROVED=FALSE
+  HAS_SENSITIVE_DATA=FALSE
+
+AUTHENTICATION:
+  - Endpoint coverage: None. features/window-system/window-system.feature.apis declares API_CHANGES=FALSE and no internal endpoints.
+  - Route auth mapping: Not applicable because no backend route folders are added or changed.
+
+AUTHORIZATION:
+  - Ownership checks: Not applicable at API/service layer in this feature.
+  - Roles: Not applicable; auth is currently disabled in project config and this feature is frontend-only.
+  - Self-operation rules: Window controls are local UI actions only; no cross-user operations exist.
+
+INPUT VALIDATION:
+  - API request validation: Not applicable; no request bodies, params, or query contracts are introduced.
+  - Client-side validation requirements:
+    - Window registry persistence payload validated against a typed runtime guard before hydration.
+    - Window actions validate window_id existence and allowed transition (open, close, minimize, maximize, focus, move, resize).
+    - Invalid payloads trigger controlled state rebuild, never partial silent hydration.
+
+DATA EXPOSURE:
+  - Sensitive field audit: No sensitive backend fields are exposed because no backend contracts are touched.
+  - Client persistence boundary:
+    - localStorage contains window UI state only (geometry, visibility, z-order, active id, search toggle).
+    - localStorage must not include secrets, tokens, credentials, or user-entered private content.
+  - Exclusion rule: Never persist any value matching *_secret, token, password, or auth headers.
+
+ATTACK SURFACE:
+  - New endpoints: None.
+  - User content risk: Window content is dynamic; rendering must avoid unsafe HTML injection and use React-rendered nodes only.
+  - Storage poisoning risk: localStorage payload may be tampered; hydration must schema-check and sanitize before use.
+  - Clickjacking/overlay risk: Active-window z-index cap and desktop-bound clamp prevent inaccessible off-screen controls.
+  - Uploads/files/SSRF: Not applicable.
+
+SECRETS:
+  - New environment variables: None.
+  - .env.example updates required: None.
+
+PACKAGE AND SDK VULNERABILITIES:
+  - New packages introduced: None.
+  - Audit gate remains required during implementation/review:
+    - npm audit --prefix frontend
+    - npm audit --prefix backend
+  - Gate criteria:
+    - HIGH/CRITICAL: blocker
+    - WARNING: documented with mitigation/rationale

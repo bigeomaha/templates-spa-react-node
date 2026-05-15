@@ -1,0 +1,138 @@
+# Element: WindowFrameComp
+Feature: window-system
+File: frontend/src/components/window-frame/window-frame-comp.tsx
+
+## Reference images (if any)
+mockup: none
+Notes: Follow governance window container, header, sidebar/content layering, and z-index constraints using semantic tokens.
+
+## ASCII Layout
+┌─────────────────────────────────────────────────────────────────┐
+│ [Accent top/left/right overlays]                               │
+│ [Header drag zone] [title]                         [─][□][✕]   │
+│ [Optional search row toggle]                                   │
+│ ┌──────────────┬──────────────────────────────────────────────┐ │
+│ │ optional nav │ dynamic content scroll area                  │ │
+│ │ panel/slot   │ (overflow-y auto)                            │ │
+│ └──────────────┴──────────────────────────────────────────────┘ │
+│ [edge + corner resize handles]                                  │
+└─────────────────────────────────────────────────────────────────┘
+
+Legend:
+  [Header drag zone] = exclusive drag handle region
+  [─][□][✕] = minimize, maximize/restore, close controls
+
+## Props contract
+interface IWindowFrameCompProps {
+  window_id: string;
+  title: string;
+  is_active: boolean;
+  is_open: boolean;
+  is_minimized: boolean;
+  is_maximized: boolean;
+  z_index: number;
+  position: { x: number; y: number };
+  size: { width: number; height: number };
+  can_show_search: boolean;
+  search_placeholder?: string;
+  on_focus: (window_id: string) => void;
+  on_close: (window_id: string) => void;
+  on_minimize: (window_id: string) => void;
+  on_maximize_toggle: (window_id: string) => void;
+  on_move: (window_id: string, next_position: { x: number; y: number }) => void;
+  on_resize: (window_id: string, next_size: { width: number; height: number }, next_position?: { x: number; y: number }) => void;
+  children: React.ReactNode;
+}
+
+## Element states
+#Window frame shell
+default:   token-bg-surface-window token-border-window token-radius-xl token-shadow-md
+hover:     token-shadow-lg
+disabled:  token-opacity-muted token-pointer-none - when: is_open is false
+loading:   token-state-none - shows when: not applicable
+visible:   when: is_open is true and is_minimized is false
+
+#Active window variant
+default:   token-ring-active token-z-active
+hover:     token-shadow-xl
+disabled:  token-state-none - when: not applicable
+loading:   token-state-none
+visible:   when: is_active is true
+
+#Inactive window variant
+default:   token-ring-inactive token-z-window
+hover:     token-shadow-lg
+disabled:  token-state-none - when: not applicable
+loading:   token-state-none
+visible:   when: is_active is false
+
+#Header drag zone
+default:   token-bg-surface-chrome token-cursor-grab
+hover:     token-bg-surface-chrome-hover
+disabled:  token-cursor-default - when: is_maximized is true and drag disabled by rule
+loading:   token-state-none
+visible:   always
+
+#Control buttons
+default:   token-control-default
+hover:     token-control-hover
+active:    token-control-press
+disabled:  token-control-disabled - when: action not available
+loading:   token-state-none
+visible:   always
+
+#Content viewport
+default:   token-bg-surface-window token-scrollbar-subtle
+hover:     token-state-none
+disabled:  token-pointer-none - when: frame hidden/minimized
+loading:   token-state-none
+visible:   always when frame visible
+
+#Resize handles
+default:   token-resize-handle-transparent
+hover:     token-resize-handle-visible
+active:    token-resize-handle-active
+disabled:  token-pointer-none - when: is_maximized is true
+loading:   token-state-none
+visible:   when: frame visible and not maximized
+
+## User interaction flows
+1. User clicks frame -> on_focus fires -> registry marks window active and bumps z to 399.
+2. User drags header -> on_move continuously clamps to desktop bounds with 5px inset.
+3. User drags any edge/corner handle -> on_resize enforces min size and desktop clamp.
+4. User clicks maximize -> frame fills desktop inset bounds; second click restores previous size/position.
+5. User clicks minimize -> frame hidden from desktop but state remains open/minimized in registry.
+6. User clicks close -> close animation plays then window removed from open render set.
+
+## Accessibility
+Header: aria-label="Drag to move window", keyboard focusable
+Controls:
+  Minimize button aria-label="Minimize window"
+  Maximize button aria-label="Maximize window"
+  Restore button aria-label="Restore window"
+  Close button aria-label="Close window"
+Keyboard behavior: Meta+W close active, Meta+M minimize active, Ctrl+Tab cycle active window, Escape closes active window
+Focus management: on activation focus header container; on close move to next active window or tray center control
+
+## Responsive
+### mobile (<768px)
+┌──────────────────────────────┐
+│ not rendered (lockout mode)  │
+└──────────────────────────────┘
+
+### tablet (768px+)
+┌──────────────────────────────┐
+│ frame clamped in desktop     │
+│ reduced available movement   │
+└──────────────────────────────┘
+
+### desktop (1024px+)
+┌──────────────────────────────┐
+│ full multi-window behavior   │
+└──────────────────────────────┘
+
+## Animation
+Window open: opacity + scale-in, 220ms, token-ease-out
+Accent overlay fade: opacity 200ms with delayed start
+Window close: opacity + scale-down, 160ms, token-ease-in
+Control press: transform scale-down, 80ms, token-ease-in

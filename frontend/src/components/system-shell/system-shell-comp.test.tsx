@@ -37,6 +37,7 @@ beforeEach((): void => {
 });
 
 afterEach((): void => {
+  window.localStorage.clear();
   cleanup();
   vi.restoreAllMocks();
 });
@@ -79,7 +80,10 @@ describe("[SystemShellComp]", () => {
     it("should render with no children without throwing", () => {
       render(<SystemShellComp>{null}</SystemShellComp>);
 
-      expect(screen.getByRole("main")).toBeEmptyDOMElement();
+      expect(screen.getByRole("main")).toBeInTheDocument();
+      expect(
+        screen.getByRole("region", { name: "Window layer" }),
+      ).toBeInTheDocument();
     });
   });
 

@@ -3,9 +3,13 @@
 import React from "react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
+import { Sparkle } from "phosphor-react";
 
 import { AppTrayComp } from "../app-tray/app-tray-comp";
 import { PageBarComp } from "../page-bar/page-bar-comp";
+import { WindowHostComp } from "../window-host/window-host-comp";
+import { WindowRegistryProvider } from "../../lib/window-registry/window-registry-provider";
+import type { IWindowDefinition } from "../../lib/window-registry/window-registry.types";
 
 interface ISystemShellCompProps {
   children: ReactNode;
@@ -13,6 +17,180 @@ interface ISystemShellCompProps {
 }
 
 const LOCKOUT_MEDIA_QUERY = "(max-width: 767px)";
+
+const WINDOW_DEFINITIONS: IWindowDefinition[] = [
+  {
+    window_id: "projects-window",
+    app_key: "projects",
+    title: "Projects",
+    accent_color: "rgba(80, 150, 255, 0.95)",
+    can_show_search: true,
+    is_search_visible_by_default: true,
+    search_placeholder: "Search projects...",
+    default_position: { x: 58, y: 44 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): ReactNode => {
+      return (
+        <section className="window-panel">
+          <h3>Projects Window</h3>
+          <p>Project explorer content will be mounted here.</p>
+        </section>
+      );
+    },
+  },
+  {
+    window_id: "ask-eric-window",
+    app_key: "ask-eric",
+    title: "Ask ERIC",
+    accent_color: "rgba(160, 90, 255, 0.95)",
+    can_show_search: true,
+    is_search_visible_by_default: true,
+    search_placeholder: "Search this project context...",
+    default_position: { x: 96, y: 70 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): ReactNode => {
+      return (
+        <section className="window-panel">
+          <h3>Ask ERIC</h3>
+          <p>Chat context panel placeholder.</p>
+        </section>
+      );
+    },
+  },
+  {
+    window_id: "skills-monitor-window",
+    app_key: "skills-monitor",
+    title: "Skills Monitor",
+    accent_color: "rgba(230, 80, 70, 0.95)",
+    can_show_search: true,
+    is_search_visible_by_default: false,
+    search_placeholder: "Filter skill groups...",
+    default_position: { x: 124, y: 78 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): ReactNode => {
+      return (
+        <section className="window-panel">
+          <h3>Skills Monitor</h3>
+          <p>Skills dashboards and metrics render in this window.</p>
+        </section>
+      );
+    },
+  },
+  {
+    window_id: "career-timeline-window",
+    app_key: "career-timeline",
+    title: "Career Timeline",
+    accent_color: "rgba(215, 80, 160, 0.95)",
+    can_show_search: true,
+    is_search_visible_by_default: false,
+    search_placeholder: "Search years and milestones...",
+    default_position: { x: 148, y: 95 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): ReactNode => {
+      return (
+        <section className="window-panel">
+          <h3>Career Timeline</h3>
+          <p>Timeline modules are loaded here.</p>
+        </section>
+      );
+    },
+  },
+  {
+    window_id: "contact-me-window",
+    app_key: "contact-me",
+    title: "Contact Me",
+    accent_color: "rgba(50, 210, 170, 0.95)",
+    can_show_search: false,
+    is_search_visible_by_default: false,
+    search_placeholder: "",
+    default_position: { x: 172, y: 112 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): ReactNode => {
+      return (
+        <section className="window-panel">
+          <h3>Contact Me</h3>
+          <p>Contact workflows will mount here.</p>
+        </section>
+      );
+    },
+  },
+  {
+    window_id: "screenshots-window",
+    app_key: "screenshots",
+    title: "Screenshots",
+    accent_color: "rgba(230, 160, 40, 0.95)",
+    can_show_search: true,
+    is_search_visible_by_default: false,
+    search_placeholder: "Search screenshots...",
+    default_position: { x: 196, y: 128 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): ReactNode => {
+      return (
+        <section className="window-panel">
+          <h3>Screenshots</h3>
+          <p>Screenshot gallery placeholder.</p>
+        </section>
+      );
+    },
+  },
+  {
+    window_id: "resumes-docs-window",
+    app_key: "resumes-docs",
+    title: "Resumes and Docs",
+    accent_color: "rgba(60, 200, 110, 0.95)",
+    can_show_search: true,
+    is_search_visible_by_default: false,
+    search_placeholder: "Search documents...",
+    default_position: { x: 220, y: 145 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): ReactNode => {
+      return (
+        <section className="window-panel">
+          <h3>Resumes and Docs</h3>
+          <p>Document library placeholder.</p>
+        </section>
+      );
+    },
+  },
+  {
+    window_id: "about-eric-window",
+    app_key: "about-eric",
+    title: "Learn About / Eric Lackore Jr",
+    accent_color: "rgba(140, 170, 200, 0.95)",
+    can_show_search: true,
+    is_search_visible_by_default: true,
+    search_placeholder: "Search about Eric...",
+    default_position: { x: 244, y: 162 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): ReactNode => {
+      return (
+        <section className="window-panel">
+          <header className="window-panel-header">
+            <Sparkle aria-hidden="true" size={16} />
+            <h3>About Eric</h3>
+          </header>
+          <p>
+            Senior technical leader focused on scalable systems, AI-enabled
+            workflows, and cross-functional product execution.
+          </p>
+          <p>
+            This first reusable window is launched from the About Eric app tray
+            icon and demonstrates dynamic title/content with contained
+            scrolling.
+          </p>
+        </section>
+      );
+    },
+  },
+];
 
 const getIsLockout = (): boolean => {
   if (
@@ -30,6 +208,7 @@ export function SystemShellComp({
   lockout_message = "Viewport too small - this portfolio is optimized for tablets and larger.",
 }: ISystemShellCompProps): JSX.Element {
   const [is_lockout, setIsLockout] = useState<boolean>(getIsLockout);
+  const shell_main_ref = React.useRef<HTMLDivElement | null>(null);
 
   useEffect((): (() => void) | void => {
     if (
@@ -67,11 +246,19 @@ export function SystemShellComp({
           {lockout_message}
         </div>
       ) : (
-        <div className="shell-frame">
-          <PageBarComp />
-          <main className="shell-main">{children}</main>
-          <AppTrayComp />
-        </div>
+        <WindowRegistryProvider window_definitions={WINDOW_DEFINITIONS}>
+          <div className="shell-frame">
+            <PageBarComp />
+            <main className="shell-main" ref={shell_main_ref}>
+              {children}
+              <WindowHostComp
+                desktop_ref={shell_main_ref}
+                is_lockout={is_lockout}
+              />
+            </main>
+            <AppTrayComp />
+          </div>
+        </WindowRegistryProvider>
       )}
     </div>
   );

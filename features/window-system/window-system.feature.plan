@@ -1,0 +1,115 @@
+FLAGS:
+  APPROVED=FALSE
+  HAS_DB_CHANGES=FALSE
+  HAS_UI_CHANGES=TRUE
+  HAS_NEW_ELEMENTS=TRUE
+  API_CHANGES=FALSE
+
+NAME:
+  window-system
+
+OVERVIEW:
+  Add a reusable desktop window system so app tray icons can open independent framed windows with dynamic titles and dynamic content.
+  Windows support open/close/minimize/maximize, drag, resize, and active focus behavior, while preserving desktop lockout behavior on small screens.
+  Window state persists across page reloads using localStorage so each browser session is independent of any backend data store.
+
+SCOPE:
+  IN SCOPE (FILE-COMPLETE WITH CHANGE SEMANTICS):
+  + frontend/src/components/window-host/window-host-comp.tsx
+  + frontend/src/components/window-frame/window-frame-comp.tsx
+  + frontend/src/components/window-search-row/window-search-row-comp.tsx
+  + frontend/src/lib/window-registry/window-registry-provider.tsx
+  + frontend/src/lib/window-registry/window-registry.types.ts
+  + frontend/src/lib/window-registry/window-registry.storage.ts
+  + frontend/src/components/window-host/window-host-comp.test.tsx
+  + frontend/src/components/window-frame/window-frame-comp.test.tsx
+  ~ frontend/src/components/app-tray/app-tray-comp.tsx
+  ~ frontend/src/components/system-shell/system-shell-comp.tsx
+  ~ frontend/src/components/app-tray/app-tray-comp.test.tsx
+  ~ frontend/src/components/system-shell/system-shell-comp.test.tsx
+  ~ frontend/app/globals.css
+  ~ frontend/app/page.tsx
+
+  DELETE SEMANTICS:
+  - None.
+
+  CONSTRAINTS:
+  - Use governance guidance from docs/design-governence/feature.window*.md and feature.appTray.md.
+  - Keep windows inside desktop bounds with a 5px inner margin to prevent inaccessible controls and scrollbars.
+  - Apply governance defaults and minimums: width 560px, height 480px, min width 380px, min height 320px.
+  - Reserve z-index 399 for the active window and constrain other windows to 100-398.
+  - Search row exists as reusable component and is toggled per window configuration.
+
+DEPENDENCIES:
+  NPM PACKAGES:
+  - No new packages approved for this feature.
+  - Implementation must use existing React/Next.js and browser APIs (Pointer events, localStorage).
+  - Security gate still required during implementation review: npm audit --prefix frontend and npm audit --prefix backend.
+
+  INTERNAL DEPENDENCIES:
+  - docs/design-governence/feature.window.md
+  - docs/design-governence/feature.window.header.md
+  - docs/design-governence/feature.window.searchbar.md
+  - docs/design-governence/feature.window.content.md
+  - docs/design-governence/feature.window.sidebar.md
+  - docs/design-governence/feature.system.interactions.md
+  - docs/design-governence/feature.appTray.md
+  - features/window-system/window-system.feature.ui
+  - features/window-system/elements/window-host-comp.element
+  - features/window-system/elements/window-frame-comp.element
+  - features/window-system/elements/window-search-row-comp.element
+
+DATABASE CHANGES:
+  None.
+  Reference: features/window-system/window-system.feature.data has DB_CHANGES=FALSE.
+
+EXECUTION ORDER:
+  1. Define registry contracts and persistence helpers (+ types and storage):
+     - frontend/src/lib/window-registry/window-registry.types.ts
+     - frontend/src/lib/window-registry/window-registry.storage.ts
+  2. Implement registry provider/state machine (+ orchestration):
+     - frontend/src/lib/window-registry/window-registry-provider.tsx
+  3. Implement reusable window primitives (+ frame and optional search row):
+     - frontend/src/components/window-frame/window-frame-comp.tsx
+     - frontend/src/components/window-search-row/window-search-row-comp.tsx
+  4. Implement window host/render layer (+ all active/open windows from registry):
+     - frontend/src/components/window-host/window-host-comp.tsx
+  5. Integrate shell and app tray launch flow (~ about eric icon opens/restores window):
+     - frontend/src/components/system-shell/system-shell-comp.tsx
+     - frontend/src/components/app-tray/app-tray-comp.tsx
+     - frontend/app/page.tsx
+  6. Apply governance styling and interaction affordances (~ z-index, resize handles, active/inactive states):
+     - frontend/app/globals.css
+  7. Add/adjust component tests (+ new tests, ~ updated existing tests):
+     - frontend/src/components/window-host/window-host-comp.test.tsx
+     - frontend/src/components/window-frame/window-frame-comp.test.tsx
+     - frontend/src/components/app-tray/app-tray-comp.test.tsx
+     - frontend/src/components/system-shell/system-shell-comp.test.tsx
+
+OPEN QUESTIONS:
+  - Q: What if open/close/drag/resize fails halfway due to malformed in-memory or persisted state?
+    Decision: Reconcile against registry schema, rebuild invalid window state to defaults, and continue; do not silently ignore corrupted state.
+  - Q: What if a requested window id does not exist in the registry definition?
+    Decision: Block operation, surface a deterministic error message in UI diagnostics/logging, and leave current windows unchanged.
+  - Q: What if a focus or close event targets a non-existent runtime window instance?
+    Decision: Trigger registry reconciliation and remove stale references from active/open order, then continue with the next valid active window.
+  - Q: What if a user minimizes then reloads?
+    Decision: Persist minimized/open/maximized geometry in localStorage and restore exactly on hydration.
+  - Q: What if a user tries to drag or resize outside desktop limits?
+    Decision: Clamp movement and dimensions to desktop bounds minus 5px safety margin.
+  - Q: What happens to child records on delete?
+    Decision: Not applicable; this feature has no backend data model changes.
+
+COMPLETION CRITERIA:
+  - About Eric app tray icon opens a framed About Eric window on center-icon invocation.
+  - Clicking or dragging a window makes it active at z-index 399; all other open windows remain in 100-398.
+  - New windows start at the lowest available non-active z-index and only become active when focused.
+  - Close removes window from render tree and registry open set; reopen restores defaults unless a persisted snapshot exists.
+  - Minimize hides window from desktop while preserving its registry state and allowing restore.
+  - Maximize expands to desktop inner bounds minus 5px and restore returns prior size/position.
+  - Window drag and edge/corner resize respect governance minimum sizes and desktop clamp rules.
+  - Dynamic title/content render safely inside the frame and content area scrolls independently when content overflows.
+  - Search row component is reusable and can be toggled on/off per window configuration.
+  - localStorage persistence restores open windows, focus order, geometry, and search-row visibility after reload.
+  - Desktop/tablet behavior remains functional; small-device lockout behavior remains unchanged.
+  - No backend, database, or auth route changes are introduced.
