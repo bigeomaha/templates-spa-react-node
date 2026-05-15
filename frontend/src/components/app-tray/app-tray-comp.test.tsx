@@ -5,16 +5,126 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { WindowRegistryProvider } from "../../lib/window-registry/window-registry-provider";
+import type { IWindowDefinition } from "../../lib/window-registry/window-registry.types";
 import { AppTrayComp } from "./app-tray-comp";
 
+const definitions: IWindowDefinition[] = [
+  {
+    window_id: "projects-window",
+    app_key: "projects",
+    title: "Projects",
+    can_show_search: true,
+    is_search_visible_by_default: true,
+    search_placeholder: "Search projects",
+    default_position: { x: 24, y: 24 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): React.ReactNode => <p>Projects</p>,
+  },
+  {
+    window_id: "ask-eric-window",
+    app_key: "ask-eric",
+    title: "Ask ERIC",
+    can_show_search: true,
+    is_search_visible_by_default: true,
+    search_placeholder: "Search",
+    default_position: { x: 24, y: 24 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): React.ReactNode => <p>Ask ERIC</p>,
+  },
+  {
+    window_id: "skills-monitor-window",
+    app_key: "skills-monitor",
+    title: "Skills Monitor",
+    can_show_search: true,
+    is_search_visible_by_default: false,
+    search_placeholder: "Search",
+    default_position: { x: 24, y: 24 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): React.ReactNode => <p>Skills Monitor</p>,
+  },
+  {
+    window_id: "career-timeline-window",
+    app_key: "career-timeline",
+    title: "Career Timeline",
+    can_show_search: true,
+    is_search_visible_by_default: false,
+    search_placeholder: "Search",
+    default_position: { x: 24, y: 24 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): React.ReactNode => <p>Career Timeline</p>,
+  },
+  {
+    window_id: "contact-me-window",
+    app_key: "contact-me",
+    title: "Contact Me",
+    can_show_search: false,
+    is_search_visible_by_default: false,
+    search_placeholder: "",
+    default_position: { x: 24, y: 24 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): React.ReactNode => <p>Contact</p>,
+  },
+  {
+    window_id: "screenshots-window",
+    app_key: "screenshots",
+    title: "Screenshots",
+    can_show_search: true,
+    is_search_visible_by_default: false,
+    search_placeholder: "Search",
+    default_position: { x: 24, y: 24 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): React.ReactNode => <p>Screenshots</p>,
+  },
+  {
+    window_id: "resumes-docs-window",
+    app_key: "resumes-docs",
+    title: "Resumes and Docs",
+    can_show_search: true,
+    is_search_visible_by_default: false,
+    search_placeholder: "Search",
+    default_position: { x: 24, y: 24 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): React.ReactNode => <p>Docs</p>,
+  },
+  {
+    window_id: "about-eric-window",
+    app_key: "about-eric",
+    title: "About Eric",
+    can_show_search: true,
+    is_search_visible_by_default: true,
+    search_placeholder: "Search",
+    default_position: { x: 24, y: 24 },
+    default_size: { width: 560, height: 480 },
+    min_size: { width: 380, height: 320 },
+    render_content: (): React.ReactNode => <p>About</p>,
+  },
+];
+
+const renderWithProvider = (): void => {
+  render(
+    <WindowRegistryProvider window_definitions={definitions}>
+      <AppTrayComp />
+    </WindowRegistryProvider>,
+  );
+};
+
 afterEach((): void => {
+  window.localStorage.clear();
   cleanup();
 });
 
 describe("[AppTrayComp]", () => {
   describe("happy path", () => {
     it("should render dock navigation and seven visible app icon buttons", () => {
-      render(<AppTrayComp />);
+      renderWithProvider();
 
       expect(
         screen.getByRole("navigation", { name: "App tray" }),
@@ -41,7 +151,7 @@ describe("[AppTrayComp]", () => {
     });
 
     it("should render a tooltip element inside each icon button", () => {
-      render(<AppTrayComp />);
+      renderWithProvider();
 
       const icon_buttons = screen.getAllByRole("button").filter((button) => {
         return (
@@ -62,7 +172,7 @@ describe("[AppTrayComp]", () => {
 
   describe("error cases", () => {
     it("should recenter on clicked non-center app using data-center", () => {
-      render(<AppTrayComp />);
+      renderWithProvider();
 
       fireEvent.click(screen.getByRole("button", { name: "Ask ERIC" }));
 
@@ -76,7 +186,7 @@ describe("[AppTrayComp]", () => {
 
   describe("boundary conditions", () => {
     it("should move centered icon with scroll buttons", () => {
-      render(<AppTrayComp />);
+      renderWithProvider();
 
       fireEvent.click(
         screen.getByRole("button", { name: "Scroll dock right" }),
@@ -91,6 +201,18 @@ describe("[AppTrayComp]", () => {
         "data-center",
         "true",
       );
+    });
+
+    it("should open centered app when center icon is clicked", () => {
+      renderWithProvider();
+
+      fireEvent.click(screen.getByRole("button", { name: "Projects" }));
+
+      expect(screen.getByRole("button", { name: "Projects" })).toHaveAttribute(
+        "data-center",
+        "true",
+      );
+      expect(document.querySelector(".icon-dot")).toBeInTheDocument();
     });
   });
 });

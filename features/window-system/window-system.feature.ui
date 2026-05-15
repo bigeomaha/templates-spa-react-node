@@ -1,0 +1,113 @@
+FLAGS:
+  UI_CHANGES=TRUE
+  HAS_NEW_ELEMENTS=TRUE
+  HAS_MOCKUP=TRUE
+  APPROVED=FALSE
+
+Elements:
+  elements/window-host-comp.element
+  elements/window-frame-comp.element
+  elements/window-search-row-comp.element
+
+MOCKUP:
+  - docs/design-governence/feature.window.md
+  - docs/design-governence/feature.window.header.md
+  - docs/design-governence/feature.window.searchbar.md
+  - docs/design-governence/feature.window.content.md
+  - docs/design-governence/feature.window.sidebar.md
+  - docs/design-governence/feature.appTray.md
+
+COMPONENTS:
+  New:
+  - WindowHostComp: renders all open windows from registry, applies active/inactive focus, and restores persisted state.
+  - WindowFrameComp: reusable framed window shell with title bar, controls, draggable header, resize handles, dynamic content container, and optional search row slot.
+  - WindowSearchRowComp: reusable search row row with toggleable rendering per window config.
+
+  Modified:
+  - AppTrayComp: center-icon invocation opens/restores the related window; About Eric opens first live window.
+  - SystemShellComp: mounts WindowHostComp and registry provider wiring inside desktop experience.
+  - page.tsx: provides first About Eric window content payload.
+
+  Deleted:
+  - None.
+
+PAGES AND ROUTES:
+  - Route: / (frontend/app/page.tsx)
+  - Auth level: public (no backend auth changes)
+  - Layout: existing desktop shell retained
+  - Components used: SystemShellComp, AppTrayComp, WindowHostComp, WindowFrameComp, WindowSearchRowComp
+  - New routes: none
+
+STATE MANAGEMENT:
+  - Server state via hook:
+    - None in scope (no backend/API calls).
+  - Local state via useState/useReducer in provider:
+    - window registry map keyed by window_id
+    - open window order, active_window_id, inactive z-order values
+    - drag and resize transient state
+    - persisted restore status and recovery state
+  - Persistence:
+    - localStorage as session-independent browser storage
+    - hydrated on client mount with schema guard + fallback rebuild
+
+LOADING AND ERROR STATES:
+  - Loading:
+    - WindowHostComp shows lightweight hydration state until localStorage restore completes.
+  - Error:
+    - Invalid persisted payload triggers controlled recovery message/state and resets invalid entries.
+  - Empty:
+    - No open windows state renders desktop without frame overlays.
+  - Success:
+    - One or more windows render with active/inactive styles and full interactions.
+
+FORMS:
+  - No user forms in scope.
+  - No React Hook Form or Zod form schema required for this feature.
+
+NAVIGATION CHANGES:
+  - App tray centered icon invoke behavior expanded:
+    - If target window closed: open at default geometry.
+    - If target window open/minimized: restore and focus active at z-index 399.
+  - About Eric icon is first production-integrated window target.
+  - Existing tray position and shell structure remain unchanged.
+
+ACCESSIBILITY:
+  - Window header drag area exposes aria-label and keyboard focus ring semantics.
+  - Control buttons have explicit labels: Minimize window, Maximize window, Restore window, Close window.
+  - Keyboard behavior (Mac-like):
+    - Meta+W close active
+    - Meta+M minimize active
+    - Ctrl+Tab cycle focus through open windows
+    - Enter on centered app tray icon opens/restores target
+    - Escape closes active window
+  - Focus management:
+    - focusing a window moves it active and transfers focus to header container
+    - closing active window moves focus to next highest open window, else tray center control
+
+RESPONSIVE BEHAVIOR:
+  mobile (<768px)
+  +--------------------------------------------------+
+  | Existing lockout screen only                     |
+  | No desktop windows rendered                      |
+  +--------------------------------------------------+
+
+  tablet (768px - 1023px)
+  +--------------------------------------------------+
+  | menubar                                           |
+  |      window frame(s) clamped in desktop bounds    |
+  | dock centered                                      |
+  +--------------------------------------------------+
+
+  desktop (1024px+)
+  +--------------------------------------------------+
+  | menubar                                           |
+  | multiple windows with active 399, others 100-398 |
+  | dock centered                                      |
+  +--------------------------------------------------+
+
+  Additional responsive constraints:
+  - all drag/resize clamped to desktop bounds with 5px inset
+  - no off-screen control buttons or inaccessible scrollbar regions
+
+MOCKUP REFERENCE:
+  - Governance docs listed above are the canonical behavior and visual source.

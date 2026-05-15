@@ -1,0 +1,83 @@
+# Element: WindowSearchRowComp
+Feature: window-system
+File: frontend/src/components/window-search-row/window-search-row-comp.tsx
+
+## Reference images (if any)
+mockup: none
+Notes: Search row is reusable and toggleable per window. Uses semantic tokens aligned to governance search row layer.
+
+## ASCII Layout
+┌──────────────────────────────────────────────────────────────┐
+│ [search icon] [Search this window...            ] [Filter]  │
+└──────────────────────────────────────────────────────────────┘
+
+Legend:
+  [search icon] = decorative icon
+  [Filter] = optional action button/slot
+
+## Props contract
+interface IWindowSearchRowCompProps {
+  is_visible: boolean;
+  value: string;
+  placeholder: string;
+  shortcut_hint?: string;
+  on_change: (next_value: string) => void;
+  on_submit?: () => void;
+  on_filter_click?: () => void;
+}
+
+## Element states
+#Search row container
+default:   token-bg-surface-searchrow token-border-subtle token-h-row
+hover:     token-bg-surface-searchrow-hover
+disabled:  token-opacity-muted token-pointer-none - when: is_visible is false
+loading:   token-state-none
+visible:   when: is_visible is true
+
+#Search input
+default:   token-input-default token-text-primary
+focus:     token-input-focus token-ring-focus
+disabled:  token-input-disabled - when: parent window disables input
+loading:   token-state-none
+visible:   when: is_visible is true
+
+#Filter button
+default:   token-btn-subtle
+hover:     token-btn-subtle-hover
+disabled:  token-btn-disabled - when: on_filter_click not provided
+loading:   token-state-none
+visible:   when: is_visible is true
+
+## User interaction flows
+1. Window config enables search row -> component renders beneath header.
+2. User types query -> on_change updates query state for owning window.
+3. User presses Enter -> on_submit executes when provided.
+4. User toggles window setting to hide search -> component unmounts and content area expands upward.
+
+## Accessibility
+Search input: aria-label="Search this window"
+Filter button: aria-label="Filter window content"
+Keyboard behavior: Enter submits query when handler exists; Tab order is header controls -> search input -> filter button -> content
+Focus management: when row is toggled on, existing focus remains unchanged unless explicitly moved by caller
+
+## Responsive
+### mobile (<768px)
+┌──────────────────────────────┐
+│ not rendered (lockout mode)  │
+└──────────────────────────────┘
+
+### tablet (768px+)
+┌──────────────────────────────┐
+│ full width row with compact  │
+│ spacing and same controls    │
+└──────────────────────────────┘
+
+### desktop (1024px+)
+┌──────────────────────────────┐
+│ governance default spacing   │
+│ and full shortcut hint       │
+└──────────────────────────────┘
+
+## Animation
+Row mount/unmount: opacity 140ms, token-ease-out
+No additional animation.

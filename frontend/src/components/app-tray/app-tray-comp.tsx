@@ -11,51 +11,46 @@ import {
   type Icon,
 } from "phosphor-react";
 
+import { useWindowRegistry } from "../../lib/window-registry/window-registry-provider";
+
 interface ITrayItem {
   key: string;
   label: string;
   icon: Icon;
-  is_open: boolean;
 }
 
 const tray_items: ITrayItem[] = [
-  { key: "projects", label: "Projects", icon: Folders, is_open: true },
-  { key: "ask-eric", label: "Ask ERIC", icon: Sparkle, is_open: false },
+  { key: "projects", label: "Projects", icon: Folders },
+  { key: "ask-eric", label: "Ask ERIC", icon: Sparkle },
   {
     key: "skills-monitor",
     label: "Skills Monitor",
     icon: Activity,
-    is_open: false,
   },
   {
     key: "career-timeline",
     label: "Career Timeline",
     icon: ClockCounterClockwise,
-    is_open: false,
   },
   {
     key: "contact-me",
     label: "Contact Me",
     icon: EnvelopeSimple,
-    is_open: false,
   },
   {
     key: "screenshots",
     label: "Screenshots",
     icon: Image,
-    is_open: false,
   },
   {
     key: "resumes-docs",
     label: "Resumes and Docs",
     icon: FileDoc,
-    is_open: false,
   },
   {
     key: "about-eric",
     label: "About Eric",
     icon: UserCircle,
-    is_open: false,
   },
 ];
 
@@ -66,6 +61,7 @@ const wrapIndex = (index: number, total: number): number => {
 };
 
 export function AppTrayComp(): JSX.Element {
+  const { state, actions } = useWindowRegistry();
   const [center_index, setCenterIndex] = React.useState<number>(0);
 
   const visible_items = React.useMemo((): Array<
@@ -91,6 +87,7 @@ export function AppTrayComp(): JSX.Element {
 
   const onIconClick = (offset: number): void => {
     if (offset === 0) {
+      actions.openWindowByAppKey(center_item.key);
       return;
     }
 
@@ -109,6 +106,12 @@ export function AppTrayComp(): JSX.Element {
     if (event.key === "ArrowRight") {
       event.preventDefault();
       onShiftCenter(1);
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      actions.openWindowByAppKey(center_item.key);
     }
   };
 
@@ -124,36 +127,38 @@ export function AppTrayComp(): JSX.Element {
           <span className="scroll-btn-glyph">&#x2039;</span>
         </button>
         <div className="dock-icons">
-          {visible_items.map(
-            ({ key, label, icon: TrayIcon, offset, is_open }) => {
-              const distance = Math.abs(offset);
+          {visible_items.map(({ key, label, icon: TrayIcon, offset }) => {
+            const mapped_window_id = state.app_to_window[key];
+            const is_open = mapped_window_id
+              ? state.windows[mapped_window_id]?.is_open
+              : false;
+            const distance = Math.abs(offset);
 
-              return (
-                <button
-                  key={`${key}-${offset}`}
-                  type="button"
-                  className={`d-icon d-icon-dist-${distance} d-app-${key}`}
-                  data-center={offset === 0 ? "true" : "false"}
-                  aria-label={label}
-                  tabIndex={0}
-                  onClick={(): void => onIconClick(offset)}
-                >
-                  <TrayIcon
-                    className="d-icon-glyph"
-                    aria-hidden="true"
-                    size="1em"
-                    weight="duotone"
-                  />
-                  <span className="d-icon-tooltip" aria-hidden="true">
-                    {label}
-                  </span>
-                  {offset === 0 && is_open ? (
-                    <span className="icon-dot" aria-hidden="true" />
-                  ) : null}
-                </button>
-              );
-            },
-          )}
+            return (
+              <button
+                key={`${key}-${offset}`}
+                type="button"
+                className={`d-icon d-icon-dist-${distance} d-app-${key}`}
+                data-center={offset === 0 ? "true" : "false"}
+                aria-label={label}
+                tabIndex={0}
+                onClick={(): void => onIconClick(offset)}
+              >
+                <TrayIcon
+                  className="d-icon-glyph"
+                  aria-hidden="true"
+                  size="1em"
+                  weight="duotone"
+                />
+                <span className="d-icon-tooltip" aria-hidden="true">
+                  {label}
+                </span>
+                {offset === 0 && is_open ? (
+                  <span className="icon-dot" aria-hidden="true" />
+                ) : null}
+              </button>
+            );
+          })}
         </div>
         <button
           type="button"

@@ -1,0 +1,80 @@
+# Element: WindowHostComp
+Feature: window-system
+File: frontend/src/components/window-host/window-host-comp.tsx
+
+## Reference images (if any)
+mockup: none
+Notes: Layout and behavior follow semantic design tokens from governance window docs.
+
+## ASCII Layout
+┌───────────────────────────────────────────────────────────────────┐
+│ [Desktop Layer]                                                   │
+│   [W1: WindowFrameComp inactive]                                  │
+│          [W2: WindowFrameComp active]                             │
+│                                                                   │
+│   (0..n windows rendered from registry open order)                │
+└───────────────────────────────────────────────────────────────────┘
+
+Legend:
+  [Desktop Layer] = shell desktop render target
+  [W1] = non-active window with z in 100-398
+  [W2] = active window with z 399
+
+## Props contract
+interface IWindowHostCompProps {
+  desktop_ref: React.RefObject<HTMLDivElement | null>;
+  is_lockout: boolean;
+}
+
+## Element states
+#Window host container
+default:   token-layer-desktop token-overflow-hidden
+hover:     token-state-none
+disabled:  token-opacity-muted token-pointer-none - when: is_lockout is true
+loading:   token-state-loading - shows when: registry hydration in progress
+visible:   when: !is_lockout
+
+#Hydration message
+default:   token-text-muted token-text-sm token-bg-surface-overlay
+hover:     token-state-none
+disabled:  token-opacity-muted - when: not used
+loading:   token-state-pulse - shows when: registry hydration in progress
+visible:   when: hydration pending
+
+#Empty state layer
+default:   token-state-empty token-text-muted
+hover:     token-state-none
+disabled:  token-opacity-muted - when: not used
+loading:   token-state-none
+visible:   when: no open windows and hydration complete
+
+## User interaction flows
+1. User opens About Eric from app tray -> registry openWindow action updates state -> WindowHostComp renders new WindowFrameComp.
+2. User clicks inactive window -> host dispatches focusWindow -> target window gets z 399 and focus.
+3. User closes active window -> host dispatches closeWindow -> next highest window becomes active, else focus returns to tray center control.
+4. Registry hydration detects invalid storage payload -> host shows recovery state -> invalid entries are rebuilt to defaults.
+
+## Accessibility
+Window host region: role="region", aria-label="Window layer"
+Window wrappers: keyboard focusable for focus transfer orchestration
+Focus management: active window header receives focus; on last close focus moves to app tray center invocation control
+
+## Responsive
+### mobile (<768px)
+┌──────────────────────────────┐
+│ hidden (lockout active)      │
+└──────────────────────────────┘
+
+### tablet (768px+)
+┌──────────────────────────────┐
+│ windows clamped in desktop   │
+└──────────────────────────────┘
+
+### desktop (1024px+)
+┌──────────────────────────────┐
+│ multi-window layering active │
+└──────────────────────────────┘
+
+## Animation
+Window mount/unmount animation is delegated to WindowFrameComp.
+No additional host-level animation.
